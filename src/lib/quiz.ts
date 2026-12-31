@@ -9,6 +9,7 @@ export type Question = {
   lyrics: string; // translated lyrics
   people: string[]; // participants who had the song high on their list
   hints: string[];
+  cover?: string; // image URL, looked up when the host saves
 };
 
 export type Quiz = { participants: string[]; questions: Question[] };
@@ -33,7 +34,7 @@ export const ROUND_ORDER: Round[] = ["song", "translate", "wrapped", "hints"];
 export const ROUNDS: Record<Round, { name: string; rule: string }> = {
   song: { name: "Hør og gjett", rule: "Hvilken låt er det, og hvem er artisten? 1 poeng for hver." },
   translate: { name: "Tapt i oversettelsen", rule: "Teksten er oversatt. Hvilken låt er det egentlig? 1 poeng for låt, 1 for artist." },
-  wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år? Velg én. 1 poeng for riktig." },
+  wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år?" },
   hints: { name: "Tre hint", rule: "Ett svar per hint. Riktig på første gir 3 poeng, så 2, så 1." },
 };
 
@@ -161,6 +162,8 @@ export type PublicState = ReturnType<typeof publicState>;
 /** Identifies the "page" on show; a new one swipes in. */
 export const pageOf = (s: PublicState) => s.question?.id ?? s.phase;
 
+export const coverOf = (s: PublicState) => s.question?.song?.cover;
+
 /** What phones and the big screen may see. Never put unrevealed answers here. */
 export function publicState(
   quiz: Quiz,
@@ -191,10 +194,10 @@ export function publicState(
           hints: q.round === "hints" ? q.hints.slice(0, state.hint + 1) : [],
           participants: q.round === "wrapped" ? quiz.participants : [],
           // The wrapped song is played out loud, so naming it gives nothing away.
-          song: q.round === "wrapped" ? { title: q.title, artist: q.artist } : null,
+          song: q.round === "wrapped" ? { title: q.title, artist: q.artist, cover: q.cover ?? "" } : null,
         }
       : null,
-    answer: q && revealed ? { title: q.title.split("|")[0].trim(), artist: q.artist.split("|")[0].trim(), people: q.people } : null,
+    answer: q && revealed ? { title: q.title.split("|")[0].trim(), artist: q.artist.split("|")[0].trim(), cover: q.cover ?? "", people: q.people } : null,
     scores: state.phase === "scores" ? board : null,
     me: me
       ? {

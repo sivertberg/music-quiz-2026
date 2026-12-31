@@ -24,6 +24,13 @@ export async function call<T = { ok: true }>(url: string, headers: Record<string
   return data;
 }
 
+/** Have the image ready before its page swipes in, but never wait long for it. */
+async function preload(src: string) {
+  const img = new Image();
+  img.src = src;
+  await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]);
+}
+
 /** Swap pages with an upward swipe, where the browser supports it. */
 function swipe(update: () => void) {
   if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -38,7 +45,7 @@ function swipe(update: () => void) {
  * Poll `url`. Keeps the last good data while the network is down.
  * When `page` returns something new, the change is animated as a page swipe.
  */
-export function usePoll<T>(url: string, header: string, value: string | null, page?: (data: T) => string) {
+export function usePoll<T>(url: string, header: string, value: string | null, page?: (data: T) => string, image?: (data: T) => string | undefined) {
   const [data, setData] = useState<T | null>(null);
   const [status, setStatus] = useState<number | null>(null);
   const [misses, setMisses] = useState(0);
@@ -52,6 +59,11 @@ export function usePoll<T>(url: string, header: string, value: string | null, pa
       if (mine !== seq.current) return; // a newer request is on its way
       const to = page?.(next) ?? null;
       const turned = shown.current !== null && to !== shown.current;
+      const src = turned && image?.(next);
+      if (src) {
+        await preload(src);
+        if (mine !== seq.current) return;
+      }
       shown.current = to;
       if (turned) swipe(() => setData(next));
       else setData(next);
@@ -62,7 +74,7 @@ export function usePoll<T>(url: string, header: string, value: string | null, pa
       setStatus((e as { status: number }).status);
       setMisses((n) => n + 1);
     }
-  }, [url, header, value, page]);
+  }, [url, header, value, page, image]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Cover } from "./wrapped";
 import { ROUND_ORDER, ROUNDS, sortQuestions, type Question, type Quiz, type Round } from "@/lib/quiz";
 
 type Props = { quiz: Quiz; act: (body: Record<string, unknown>) => Promise<boolean>; busy: boolean };
@@ -52,8 +53,14 @@ export function Editor({ quiz, act, busy }: Props) {
                   <button className="btn-sm" aria-label="Flytt ned" onClick={() => move(q, 1)}>↓</button>
                   <button className="btn-sm" onClick={() => setQs(cur.questions.filter((x) => x.id !== q.id))}>Slett</button>
                 </div>
-                <input className="input" aria-label={r === "hints" ? "Svar" : "Låt"} placeholder={r === "hints" ? "Svar" : "Låt"} value={q.title} onChange={(e) => patch(q.id, { title: e.target.value })} />
-                {r !== "hints" && <input className="input" aria-label="Artist" placeholder="Artist" value={q.artist} onChange={(e) => patch(q.id, { artist: e.target.value })} />}
+                <input className="input" aria-label={r === "hints" ? "Svar" : "Låt"} placeholder={r === "hints" ? "Svar" : "Låt"} value={q.title} onChange={(e) => patch(q.id, { title: e.target.value, cover: "" })} />
+                {r !== "hints" && <input className="input" aria-label="Artist" placeholder="Artist" value={q.artist} onChange={(e) => patch(q.id, { artist: e.target.value, cover: "" })} />}
+                {r !== "hints" && (
+                  <div className="flex items-center gap-3">
+                    <Cover src={q.cover ?? ""} className="size-14" />
+                    <input className="input" aria-label="Lenke til cover" placeholder="Cover: finnes automatisk når du lagrer" value={q.cover ?? ""} onChange={(e) => patch(q.id, { cover: e.target.value })} />
+                  </div>
+                )}
                 {r === "translate" && <textarea className="input" rows={4} aria-label="Oversatt tekst" placeholder="Oversatt tekst (vises på skjermen, kan stå tom)" value={q.lyrics} onChange={(e) => patch(q.id, { lyrics: e.target.value })} />}
                 {r === "hints" && [0, 1, 2].map((h) => (
                   <input key={h} className="input" aria-label={`Hint ${h + 1}`} placeholder={`Hint ${h + 1}${h === 0 ? " (vanskeligst)" : ""}`} value={q.hints[h] ?? ""}

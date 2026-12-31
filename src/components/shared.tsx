@@ -1,5 +1,5 @@
 import { ROUNDS, type PublicState } from "@/lib/quiz";
-import { StoryBar, WrappedReveal, WrappedSong } from "./wrapped";
+import { Cover, StoryBar, WrappedReveal, WrappedSong } from "./wrapped";
 
 type Q = NonNullable<PublicState["question"]>;
 type Row = NonNullable<PublicState["scores"]>[number];
@@ -38,10 +38,13 @@ export function QuestionBody({ q, revealed }: { q: Q; revealed: boolean }) {
 export function Reveal({ q, answer, elapsed }: { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number }) {
   if (q.round === "wrapped") return <WrappedReveal names={q.participants} people={answer.people} elapsed={elapsed} />;
   return (
-    <div className="rounded-3xl bg-ink p-6 text-paper">
+    <div className="flex flex-wrap items-center gap-5 rounded-3xl bg-ink p-6 text-paper">
+      <Cover src={answer.cover} className="size-[6.5em]" />
+      <div className="min-w-[8em] flex-1">
       <p className="font-semibold text-sun">Fasit</p>
       <p className="mt-1 text-[1.8em] leading-tight font-extrabold">{answer.title}</p>
       {answer.artist && <p className="text-[1.2em]">{answer.artist}</p>}
+      </div>
     </div>
   );
 }

@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { Late, WrappedBackdrop } from "@/components/wrapped";
 import { call, usePoll, useStored } from "@/lib/client";
-import { pageOf, type Payload, type PublicState } from "@/lib/quiz";
+import { coverOf, pageOf, type Payload, type PublicState } from "@/lib/quiz";
 
 export default function TeamPage() {
   const [token, setToken] = useStored("quiz-token");
-  const { data, lost, refresh } = usePoll<PublicState>("/api/state", "x-team-token", token ?? null, pageOf);
+  const { data, lost, refresh } = usePoll<PublicState>("/api/state", "x-team-token", token ?? null, pageOf, coverOf);
 
   // The host can hand a team its link if their phone dies: /?team=<token>
   useEffect(() => {
@@ -139,12 +139,12 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
       {showForm && (
         <form onSubmit={submit} className="mt-auto flex flex-col gap-3">
           {q.round === "wrapped" ? (
-            <div className="grid grid-cols-3 gap-2">
+            <div className={`grid gap-2 ${q.participants.length <= 6 || q.participants.length === 9 ? "grid-cols-3" : "grid-cols-4"}`}>
               {q.participants.map((p) => {
                 const on = draft.people?.includes(p) ?? false;
                 return (
                   <button key={p} type="button" aria-pressed={on} onClick={() => pick(p)}
-                    className={`chip min-w-0 rounded-2xl px-1 py-3.5 text-base font-bold break-words ${on ? "chip-on" : ""}`}>
+                    className={`chip min-w-0 rounded-2xl px-0.5 py-3.5 text-[0.95rem] font-bold break-words ${on ? "chip-on" : ""}`}>
                     {p}
                   </button>
                 );

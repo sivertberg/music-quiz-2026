@@ -101,13 +101,20 @@ export function StoryBar({ q }: { q: Q }) {
   );
 }
 
+/** Album art. Sits above the title on phones, and fills the right side of a TV. */
+export function Cover({ src, className = "" }: { src: string; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- remote art at its final size already
+  return src ? <img src={src} alt="" className={`rounded-lg bg-black/30 object-cover ${className}`} /> : null;
+}
+
 export function WrappedSong({ q, small }: { q: Q; small: boolean }) {
   if (!q.song) return null;
   // Long titles get smaller type so they never fill the whole screen.
   const len = q.song.title.length;
-  const size = small ? "text-[1.6em]" : len > 24 ? "text-[2em]" : len > 13 ? "text-[2.5em]" : "text-[3.2em]";
+  const size = small || q.song.cover ? (len > 13 ? "text-[1.6em]" : "text-[2em]") : len > 24 ? "text-[2em]" : len > 13 ? "text-[2.5em]" : "text-[3.2em]";
   return (
     <div key={q.id}>
+      <Cover src={q.song.cover} className={`wrapped-cover`} />
       <p className={`wide leading-[0.95] break-words transition-[font-size] duration-500 ${size}`}>
         {q.song.title.split(" ").map((w, i) => (
           <span key={i} className="rise-clip">

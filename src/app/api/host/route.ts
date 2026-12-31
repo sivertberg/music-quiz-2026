@@ -1,4 +1,5 @@
 import { db, fail, isHost, load, loadAndStep, run, setState } from "@/lib/db";
+import { addCovers } from "@/lib/covers";
 import { ROUND_ORDER, scoreboard, type Quiz } from "@/lib/quiz";
 
 export async function GET(req: Request) {
@@ -29,6 +30,7 @@ function cleanQuiz(input: { participants?: unknown; questions?: unknown }): Quiz
       lyrics: str(q.lyrics),
       people: strings(q.people).filter((p) => participants.includes(p)),
       hints: strings(q.hints).slice(0, 3),
+      cover: /^https:\/\//.test(str(q.cover)) ? str(q.cover) : "",
     });
   }
   return { participants, questions };
@@ -58,6 +60,7 @@ export async function POST(req: Request) {
     case "quiz": {
       const quiz = cleanQuiz(b.quiz);
       if (!quiz) return fail(400, "Ugyldig quiz.");
+      await addCovers(quiz.questions);
       await run(db().from("game").update({ quiz } as never).eq("id", 1));
       break;
     }
