@@ -32,7 +32,7 @@ export type Team = { id: string; token: string; name: string; bonus: number };
 export const ROUND_ORDER: Round[] = ["song", "translate", "wrapped", "hints"];
 
 export const ROUNDS: Record<Round, { name: string; rule: string }> = {
-  song: { name: "Hør og gjett", rule: "Hvilken låt er det, og hvem er artisten? 1 poeng for hver." },
+  song: { name: "Hør og gjett", rule: "Låt og artist. 1 poeng for hver." },
   translate: { name: "Tapt i oversettelsen", rule: "Teksten er oversatt. Hvilken låt er det egentlig? 1 poeng for låt, 1 for artist." },
   wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år?" },
   hints: { name: "Tre hint", rule: "Ett svar per hint. Riktig på første gir 3 poeng, så 2, så 1." },

@@ -3,7 +3,7 @@ import { matches, type Question } from "./quiz";
 
 const BUDGET_MS = 6000; // the host is waiting for the save
 
-type Track = { title: string; artist: { name: string }; album: { cover_big?: string } };
+type Track = { title: string; artist: { name: string }; album: { id: number; cover_big?: string } };
 type Artist = { name: string; picture_big?: string };
 
 async function search<T>(path: string, q: string, ms: number): Promise<T[]> {
@@ -24,10 +24,23 @@ async function findCover(q: Question, ms: number) {
     return (await search<Artist>("search/artist", title, ms)).find((a) => matches(a.name, title))?.picture_big;
   const lead = artist.split(/ feat\.? | ft\.? /i)[0];
   // Only a real match will do: no cover beats the wrong one.
-  const hit = (await search<Track>("search", `${title} ${lead}`, ms)).find(
+  const hits = (await search<Track>("search", `${title} ${lead}`, ms)).filter(
     (t) => matches(t.title, title) && matches(t.artist.name, lead),
   );
-  return hit?.album.cover_big ?? appleCover(title, lead, ms);
+  return (await ownRelease(hits, lead, ms)) ?? hits[0]?.album.cover_big ?? appleCover(title, lead, ms);
+}
+
+/** Hits often sit on compilations; prefer the artist's own release. */
+async function ownRelease(hits: Track[], artist: string, ms: number) {
+  const albums = [...new Map(hits.map((t) => [t.album.id, t.album])).values()].slice(0, 5);
+  const own = await Promise.all(
+    albums.map(async (a) => {
+      const res = await fetch(`https://api.deezer.com/album/${a.id}`, { signal: AbortSignal.timeout(ms / 2), cache: "no-store" });
+      const full = (await res.json()) as { artist?: { name: string } };
+      return !!full.artist && matches(full.artist.name, artist);
+    }).map((p) => p.catch(() => false)),
+  );
+  return albums[own.indexOf(true)]?.cover_big;
 }
 
 /** Apple's catalogue has some smaller releases that Deezer lacks. */

@@ -12,14 +12,14 @@ export default function ScreenPage() {
   const q = data.question;
   const answered = data.teams.filter((t) => t.answered).length;
   return (
-    <main data-round={q?.round ?? "lobby"} className="stage">
+    <main data-round={q?.round ?? "lobby"} data-tint={q ? q.number % 5 : undefined} className="stage">
       {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} />}
       {lost && <Lost />}
       <div className="screen-type mx-auto flex min-h-dvh w-[88vw] flex-col justify-center gap-[1.2em] py-10">
         {q ? (
           <>
             <RoundHeader q={q} />
-            <QuestionBody q={q} revealed={!!data.answer} />
+            <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} />
             {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} />}
             {!data.answer && (
               <div>

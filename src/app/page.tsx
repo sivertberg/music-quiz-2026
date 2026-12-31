@@ -24,7 +24,7 @@ export default function TeamPage() {
   const me = token ? data.me : null;
   const q = me ? data.question : null;
   return (
-    <main data-round={q?.round ?? "lobby"} className="stage">
+    <main data-round={q?.round ?? "lobby"} data-tint={q ? q.number % 5 : undefined} className="stage">
       {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} />}
       {lost && <Lost />}
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5 text-lg">
@@ -128,7 +128,7 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
   return (
     <>
       <RoundHeader q={q} />
-      <QuestionBody q={q} revealed={!!data.answer} />
+      <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} form={showForm} />
       {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} />}
       {data.answer && (
         <p className="text-2xl font-extrabold">

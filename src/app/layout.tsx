@@ -3,7 +3,7 @@ import { Archivo, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 
 const font = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin", "latin-ext"] });
-// Only the Wrapped round uses this one, in its widest cut.
+// Widest cut in the Wrapped round, narrowest in the song round.
 const wide = Archivo({ variable: "--font-archivo", subsets: ["latin", "latin-ext"], axes: ["wdth"] });
 
 export const metadata: Metadata = {

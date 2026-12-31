@@ -1,4 +1,5 @@
 import { ROUNDS, type PublicState } from "@/lib/quiz";
+import { MysteryRecord } from "./record";
 import { Cover, StoryBar, WrappedReveal, WrappedSong } from "./wrapped";
 
 type Q = NonNullable<PublicState["question"]>;
@@ -9,7 +10,7 @@ export function RoundHeader({ q }: { q: Q }) {
     <header>
       {q.round === "wrapped" && <div className="mb-4"><StoryBar q={q} /></div>}
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-[1.75em] leading-none font-extrabold tracking-tight">{ROUNDS[q.round].name}</h1>
+        <h1 className={q.round === "song" ? "tall text-[2.5em] whitespace-nowrap" : "text-[1.75em] leading-none font-extrabold tracking-tight"}>{ROUNDS[q.round].name}</h1>
         <span className="shrink-0 font-semibold tabular-nums">{q.number} av {q.total}</span>
       </div>
       <p className="mt-2">{ROUNDS[q.round].rule}</p>
@@ -17,10 +18,14 @@ export function RoundHeader({ q }: { q: Q }) {
   );
 }
 
-export function QuestionBody({ q, revealed }: { q: Q; revealed: boolean }) {
+type BodyProps = { q: Q; answer: PublicState["answer"]; open: boolean; form?: boolean };
+
+export function QuestionBody({ q, answer, open, form = false }: BodyProps) {
+  if (q.round === "song")
+    return <MysteryRecord q={q} cover={answer?.cover ?? ""} revealed={!!answer} playing={open || !!answer} tight={form} />;
   if (q.round === "translate" && q.lyrics)
     return <p className="text-[1.4em] leading-snug font-semibold whitespace-pre-line">{q.lyrics}</p>;
-  if (q.round === "wrapped") return <WrappedSong q={q} small={revealed} />;
+  if (q.round === "wrapped") return <WrappedSong q={q} small={!!answer} />;
   if (q.round === "hints")
     return (
       <ol className="space-y-3">
@@ -37,6 +42,13 @@ export function QuestionBody({ q, revealed }: { q: Q; revealed: boolean }) {
 
 export function Reveal({ q, answer, elapsed }: { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number }) {
   if (q.round === "wrapped") return <WrappedReveal names={q.participants} people={answer.people} elapsed={elapsed} />;
+  if (q.round === "song")
+    return (
+      <div role="status">
+        <p className={`tall slam answer-title break-words ${answer.title.length > 22 ? "text-[2.6em]" : "text-[3.6em]"}`}>{answer.title}</p>
+        <p className="slam mt-1 text-[1.3em] font-bold" style={{ animationDelay: "0.55s" }}>{answer.artist}</p>
+      </div>
+    );
   return (
     <div className="flex flex-wrap items-center gap-5 rounded-3xl bg-ink p-6 text-paper">
       <Cover src={answer.cover} className="size-[6.5em]" />
