@@ -61,7 +61,16 @@ export async function POST(req: Request) {
       const quiz = cleanQuiz(b.quiz);
       if (!quiz) return fail(400, "Ugyldig quiz.");
       await addCovers(quiz.questions);
+      quiz.off = (await load()).quiz.off; // set by the switch, not the editor
       await run(db().from("game").update({ quiz } as never).eq("id", 1));
+      break;
+    }
+    case "round": {
+      if (!ROUND_ORDER.includes(b.round)) return fail(400, "Ukjent runde.");
+      const { quiz } = await load();
+      const off = (quiz.off ?? []).filter((r) => r !== b.round);
+      if (!b.on) off.push(b.round);
+      await run(db().from("game").update({ quiz: { ...quiz, off } } as never).eq("id", 1));
       break;
     }
     case "mark": {

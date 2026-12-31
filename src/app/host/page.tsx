@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Editor } from "@/components/editor";
 import { Lost } from "@/components/shared";
 import { call, usePoll, useStored } from "@/lib/client";
-import { ROUNDS, questionPoints, verdict, type Answer, type GameState, type Question, type Quiz, type Team } from "@/lib/quiz";
+import { ROUND_ORDER, ROUNDS, nextQuestion, questionPoints, verdict, type Answer, type GameState, type Question, type Quiz, type Team } from "@/lib/quiz";
 
 type HostData = {
   state: GameState;
@@ -87,13 +87,17 @@ function Host({ pin, logout }: { pin: string; logout: () => void }) {
 
 function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
   const { state, quiz, teams, answers, board } = data;
-  const qs = quiz.questions;
+  const qs = quiz.questions.filter((x) => x.id === state.qid || !quiz.off?.includes(x.round));
   const index = qs.findIndex((x) => x.id === state.qid);
   const q = qs[index] as Question | undefined;
   const go = (phase: GameState["phase"], qid = state.qid, hint = state.hint, extra: Partial<GameState> = {}) =>
     act({ action: "state", phase, qid, hint, paused: state.paused, from: state.at, ...extra });
   const previous = qs[index - 1] as Question | undefined;
-  const upcoming = qs[index + 1] as Question | undefined;
+  const upcoming = nextQuestion(quiz, state.qid);
+  // The translation round can be switched on or off until it has begun.
+  const extra = quiz.questions.filter((x) => x.round === "translate");
+  const extraOn = !quiz.off?.includes("translate");
+  const canSwitch = extra.length > 0 && (!q || ROUND_ORDER.indexOf(q.round) < ROUND_ORDER.indexOf("translate"));
   const lastHint = q?.round === "hints" ? Math.max(0, q.hints.length - 1) : 0;
   const answeredNow = q ? answers.filter((a) => a.qid === q.id && a.hint === state.hint).length : 0;
 
@@ -148,6 +152,20 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
           {q && state.phase === "closed" && <button className="btn-sm" disabled={busy} onClick={() => go("open", q.id, state.hint, { hold: true })}>Åpne igjen</button>}
           {q && state.phase === "reveal" && upcoming && <button className="btn-sm" disabled={busy} onClick={() => go("scores")}>Vis stillingen</button>}
         </div>
+        {canSwitch && (
+          <button role="switch" aria-checked={extraOn} disabled={busy} onClick={() => act({ action: "round", round: "translate", on: !extraOn })}
+            className="flex w-full cursor-pointer items-center gap-4 rounded-2xl bg-paper/10 p-4 text-left">
+            <span aria-hidden className={`flex h-8 w-14 shrink-0 rounded-full p-1 transition-colors ${extraOn ? "justify-end bg-[#3ddc84]" : "bg-paper/25"}`}>
+              <span className="size-6 rounded-full bg-paper" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-bold">{ROUNDS.translate.name}: {extraOn ? "på" : "av"}</span>
+              <span className="block text-sm text-paper/75">
+                {extraOn ? "Kommer etter" : "Hoppes over etter"} «{ROUNDS.song.name}». {extra.length} spørsmål.
+              </span>
+            </span>
+          </button>
+        )}
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <button className="btn-sm" disabled={busy} aria-pressed={!!state.paused} onClick={() => act({ action: "pause", paused: !state.paused })}>
             {state.paused ? "Skru på automatikk" : "Pause automatikk"}

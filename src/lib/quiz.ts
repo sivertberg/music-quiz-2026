@@ -12,7 +12,9 @@ export type Question = {
   cover?: string; // image URL, looked up when the host saves
 };
 
-export type Quiz = { participants: string[]; questions: Question[] };
+export type Quiz = { participants: string[]; questions: Question[];
+  off?: Round[]; // rounds the host has switched off; their questions are skipped
+};
 export type GameState = { phase: Phase; qid: string | null; hint: number;
   at?: number; // when this step began, server clock
   paused?: boolean; // host has switched off automatic steps
@@ -44,6 +46,10 @@ export const ROUNDS: Record<Round, { name: string; rule: string }> = {
 
 export const sortQuestions = (questions: Question[]) =>
   ROUND_ORDER.flatMap((r) => questions.filter((q) => q.round === r));
+
+/** The question after `qid`, passing over rounds that are switched off. */
+export const nextQuestion = (quiz: Quiz, qid: string | null): Question | undefined =>
+  quiz.questions.slice(quiz.questions.findIndex((q) => q.id === qid) + 1).find((q) => !quiz.off?.includes(q.round));
 
 function norm(s: string) {
   const n = s
@@ -126,8 +132,7 @@ const SHOW_ANSWER_MS = 5000;
 
 /** The step the quiz should take by itself now, or null to stay put. */
 export function autoStep(quiz: Quiz, state: GameState, teams: Team[], answers: Answer[], now: number): GameState | null {
-  const index = quiz.questions.findIndex((x) => x.id === state.qid);
-  const q = quiz.questions[index];
+  const q = quiz.questions.find((x) => x.id === state.qid);
   if (!q || state.paused || state.at === undefined) return null;
   const to = (phase: Phase, qid = state.qid, hint = state.hint): GameState => ({ phase, qid, hint, at: now });
 
@@ -140,7 +145,7 @@ export function autoStep(quiz: Quiz, state: GameState, teams: Team[], answers: A
   if (state.phase === "reveal" && q.round !== "song") {
     const wait = SHOW_ANSWER_MS + (q.round === "wrapped" ? LAND_AT_MS + 500 : 0);
     if (now - state.at < wait) return null;
-    const next = quiz.questions[index + 1];
+    const next = nextQuestion(quiz, q.id);
     return next ? to("open", next.id, 0) : to("scores");
   }
   return null;

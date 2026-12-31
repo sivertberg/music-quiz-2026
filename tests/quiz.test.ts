@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoStep, matches, optionsFor, publicState, questionPoints, scoreboard, type Answer, type Question } from "../src/lib/quiz.ts";
+import { autoStep, matches, nextQuestion, optionsFor, publicState, questionPoints, scoreboard, type Answer, type Question } from "../src/lib/quiz.ts";
 
 const q = (o: Partial<Question>): Question => ({
   id: "q", round: "song", title: "SECRET TITLE", artist: "SECRET ARTIST", lyrics: "", people: [], hints: [], ...o,
@@ -123,4 +123,18 @@ test("reactions count only for the revealed question and never score", () => {
   assert.deepEqual(at("reveal").cheers, { mine: { fire: 2, skull: 1 }, others: { fire: 5, skull: 0 } });
   assert.equal(at("reveal").me?.points, 0);
   assert.deepEqual(at("open").cheers.others, { fire: 0, skull: 0 });
+});
+
+test("a round that is switched off is skipped but keeps its points", () => {
+  const questions = [q({ id: "s" }), q({ id: "t1", round: "translate", title: "One" }), q({ id: "t2", round: "translate" }), q({ id: "w", round: "wrapped" })];
+  const on = { participants: [], questions };
+  const off = { ...on, off: ["translate" as const] };
+  assert.equal(nextQuestion(on, null)?.id, "s");
+  assert.equal(nextQuestion(on, "s")?.id, "t1");
+  assert.equal(nextQuestion(off, "s")?.id, "w");
+  assert.equal(nextQuestion(off, "w"), undefined);
+  // Switched off midway: finish this question, then leave the round.
+  assert.equal(autoStep(off, { phase: "reveal", qid: "t1", hint: 0, at: 0 }, [team], [], 5000)?.qid, "w");
+  assert.equal(autoStep(on, { phase: "reveal", qid: "t1", hint: 0, at: 0 }, [team], [], 5000)?.qid, "t2");
+  assert.equal(scoreboard(off, { phase: "open", qid: "w", hint: 0 }, [team], [a({ title: "one" }, { qid: "t1" })])[0].points, 1);
 });
