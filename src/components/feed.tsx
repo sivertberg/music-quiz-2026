@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** `shape` is height divided by width of the picture inside Instagram's embed. */
-type Post = { post: string; by: string; shape?: number; still?: boolean };
+/** `shape` is height divided by width of the picture in the embed; `away` only plays in Instagram. */
+type Post = { post: string; by: string; shape?: number; still?: boolean; away?: boolean };
 type Clip = { image: string } | Post | { link: string; by: string; text: string };
 
 /**
@@ -21,11 +21,11 @@ const CLIPS: Clip[] = [
   { image: "/memes/taco.jpg" },
   { post: "De_5hF4oEBF", by: "turbotom1973" },
   { post: "DfKD3DhxBEp", by: "walkwiththelord69" },
-  { post: "DfMkxTlsScQ", by: "norwegian.npc" },
+  { post: "DfMkxTlsScQ", by: "norwegian.npc", away: true },
   { link: "DeDS-RxKAn7", by: "SecretAsian", text: "I found a Goonphone" },
-  { post: "DeOG9gYMJWS", by: "keoni.anderson" },
+  { post: "DeOG9gYMJWS", by: "keoni.anderson", away: true },
   { link: "DfaDneUIIsP", by: "Eiei the boy", text: "YouTubes frigjøringsdag!" },
-  { post: "Dey0NBBt_Yu", by: "hassanludvig" },
+  { post: "Dey0NBBt_Yu", by: "hassanludvig", away: true },
 ];
 
 /** Something to scroll through while waiting for the quiz to start. */
@@ -83,7 +83,7 @@ function Embed({ clip }: { clip: Post }) {
       />
       <p className="feed-by">
         <span className="min-w-0 truncate">@{clip.by}</span>
-        {!clip.still && (
+        {clip.away && (
           <a className="shrink-0 underline underline-offset-4" href={`https://www.instagram.com/reel/${clip.post}/`} target="_blank" rel="noreferrer">
             Åpne i Instagram
           </a>
