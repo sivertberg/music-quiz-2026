@@ -24,6 +24,7 @@ export function Play({ data, q, me, send, cheer, refresh, looks = LOOKS }: PlayP
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const isHints = q.round === "hints";
+  const single = isHints || q.round === "warmup"; // one text box
   const result = me.earned ? `Dere fikk ${me.earned} poeng!` : "Ingen poeng denne gangen.";
   const answered = data.teams.filter((t) => t.answered).length;
   const showForm = data.phase === "open" && !me.solved && (!saved || editing);
@@ -76,10 +77,10 @@ export function Play({ data, q, me, send, cheer, refresh, looks = LOOKS }: PlayP
             </div>
           ) : (
             <>
-              <label className="font-bold" htmlFor="title">{isHints ? "Svar" : "Låt"}</label>
+              <label className="font-bold" htmlFor="title">{single ? "Svar" : "Låt"}</label>
               <input id="title" className="field" maxLength={120} autoComplete="off" autoCorrect="off"
                 value={draft.title ?? ""} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-              {!isHints && (
+              {!single && (
                 <>
                   <label className="font-bold" htmlFor="artist">Artist</label>
                   <input id="artist" className="field" maxLength={120} autoComplete="off" autoCorrect="off"

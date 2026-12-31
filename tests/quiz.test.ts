@@ -148,3 +148,16 @@ test("hand-picked wrong names come first, random ones fill the gaps", () => {
     assert.ok(two.length === 4 && two.includes("Ola") && two.includes("Per") && !two.includes("Gone"));
   }
 });
+
+test("warm-up: the host judges, then the marked answer is shown", () => {
+  const w = q({ id: "w", round: "warmup", title: "", artist: "", lyrics: "Hvem?" });
+  const quiz = { participants: [], questions: [w, q({ id: "s" })] };
+  const wrote = a({ title: "Per" }, { qid: "w" });
+  assert.equal(autoStep(quiz, { phase: "open", qid: "w", hint: 0, at: 0 }, [team], [wrote], 1)?.phase, "closed");
+  for (const phase of ["closed", "reveal"] as const) assert.equal(autoStep(quiz, { phase, qid: "w", hint: 0, at: 0 }, [team], [wrote], 99999), null);
+  const show = (x: Answer) => publicState(quiz, { phase: "reveal", qid: "w", hint: 0 }, [team], [x], team);
+  assert.equal(show(wrote).answer?.title, "Ingen visste det");
+  assert.equal(show(wrote).me?.points, 0);
+  const right = show({ ...wrote, marks: { title: true } });
+  assert.deepEqual([right.answer?.title, right.me?.points, right.question?.ask], ["Per", 1, "Hvem?"]);
+});

@@ -85,6 +85,9 @@ function Host({ pin, logout }: { pin: string; logout: () => void }) {
   );
 }
 
+// The warm-up may have a question but no answer on file.
+const nameOf = (q: Question) => q.title || q.lyrics;
+
 function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
   const { state, quiz, teams, answers, board } = data;
   const qs = quiz.questions.filter((x) => x.id === state.qid || !quiz.off?.includes(x.round));
@@ -94,10 +97,10 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
     act({ action: "state", phase, qid, hint, paused: state.paused, from: state.at, ...extra });
   const previous = qs[index - 1] as Question | undefined;
   const upcoming = nextQuestion(quiz, state.qid);
-  // The translation round can be switched on or off until it has begun.
-  const extra = quiz.questions.filter((x) => x.round === "translate");
-  const extraOn = !quiz.off?.includes("translate");
-  const canSwitch = extra.length > 0 && (!q || ROUND_ORDER.indexOf(q.round) < ROUND_ORDER.indexOf("translate"));
+  // These rounds can be switched on or off until they have begun.
+  const optional = (["warmup", "translate"] as const)
+    .map((round) => ({ round, count: quiz.questions.filter((x) => x.round === round).length, on: !quiz.off?.includes(round) }))
+    .filter((o) => o.count > 0 && (!q || ROUND_ORDER.indexOf(q.round) < ROUND_ORDER.indexOf(o.round)));
   const lastHint = q?.round === "hints" ? Math.max(0, q.hints.length - 1) : 0;
   const answeredNow = q ? answers.filter((a) => a.qid === q.id && a.hint === state.hint).length : 0;
 
@@ -123,7 +126,7 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
               {ROUNDS[q.round].name}, spørsmål {index + 1} av {qs.length} ·{" "}
               {{ open: "åpent for svar", closed: "stengt", reveal: "fasit vises", scores: "stillingen vises", lobby: "" }[state.phase]}
             </p>
-            <p className="mt-1 text-3xl font-extrabold">{q.title}</p>
+            <p className="mt-1 text-3xl font-extrabold">{nameOf(q)}</p>
             {q.artist && <p className="text-xl">{q.artist}</p>}
             {q.round === "wrapped" && <p className="mt-2 text-sun">{q.people.join(", ") || "Ingen valgt"}</p>}
             {q.round === "translate" && <p className="mt-3 whitespace-pre-line">{q.lyrics}</p>}
@@ -152,20 +155,20 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
           {q && state.phase === "closed" && <button className="btn-sm" disabled={busy} onClick={() => go("open", q.id, state.hint, { hold: true })}>Åpne igjen</button>}
           {q && state.phase === "reveal" && upcoming && <button className="btn-sm" disabled={busy} onClick={() => go("scores")}>Vis stillingen</button>}
         </div>
-        {canSwitch && (
-          <button role="switch" aria-checked={extraOn} disabled={busy} onClick={() => act({ action: "round", round: "translate", on: !extraOn })}
+        {optional.map(({ round, count, on }) => (
+          <button key={round} role="switch" aria-checked={on} disabled={busy} onClick={() => act({ action: "round", round, on: !on })}
             className="flex w-full cursor-pointer items-center gap-4 rounded-2xl bg-paper/10 p-4 text-left">
-            <span aria-hidden className={`flex h-8 w-14 shrink-0 rounded-full p-1 transition-colors ${extraOn ? "justify-end bg-[#3ddc84]" : "bg-paper/25"}`}>
+            <span aria-hidden className={`flex h-8 w-14 shrink-0 rounded-full p-1 transition-colors ${on ? "justify-end bg-[#3ddc84]" : "bg-paper/25"}`}>
               <span className="size-6 rounded-full bg-paper" />
             </span>
             <span className="min-w-0">
-              <span className="block font-bold">{ROUNDS.translate.name}: {extraOn ? "på" : "av"}</span>
+              <span className="block font-bold">{ROUNDS[round].name}: {on ? "på" : "av"}</span>
               <span className="block text-sm text-paper/75">
-                {extraOn ? "Kommer etter" : "Hoppes over etter"} «{ROUNDS.song.name}». {extra.length} spørsmål.
+                {on ? "Kommer" : "Hoppes over"} {round === "warmup" ? "før" : "etter"} «{ROUNDS.song.name}». {count} spørsmål.
               </span>
             </span>
           </button>
-        )}
+        ))}
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <button className="btn-sm" disabled={busy} aria-pressed={!!state.paused} onClick={() => act({ action: "pause", paused: !state.paused })}>
             {state.paused ? "Skru på automatikk" : "Pause automatikk"}
@@ -175,6 +178,8 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
               ? "Pauset. Du styrer alt selv."
               : state.phase === "open" && state.hold
                 ? "Åpnet på nytt. Steng selv når alle er klare."
+                : q?.round === "warmup"
+                  ? "Svarene stenges når alle lag har svart. Trykk på dem som er riktige, og så «Vis fasit»."
                 : q?.round === "song"
                   ? "Fasiten kommer når alle lag har svart. Sjekk svarene, og gå videre selv."
                   : "Fasiten kommer når alle lag har svart. Neste spørsmål kommer 5 sekunder etter fasiten."}
@@ -189,7 +194,7 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
         )}
         {q && previous && state.phase !== "lobby" && (
           <details>
-            <summary className="cursor-pointer font-bold">Rett forrige: {previous.title}</summary>
+            <summary className="cursor-pointer font-bold">Rett forrige: {nameOf(previous)}</summary>
             <div className="mt-2"><AnswerList q={previous} teams={teams} answers={answers} act={act} busy={busy} /></div>
           </details>
         )}
@@ -224,7 +229,7 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
               <li key={x.id}>
                 <button className={`w-full py-1 text-left text-sm ${x.id === state.qid ? "text-sun" : ""}`} disabled={busy}
                   onClick={() => confirm(`Åpne spørsmål ${i + 1} for svar?`) && go("open", x.id, 0, { hold: answers.some((a) => a.qid === x.id) })}>
-                  {i + 1}. {ROUNDS[x.round].name}: {x.title}
+                  {i + 1}. {ROUNDS[x.round].name}: {nameOf(x)}
                 </button>
               </li>
             ))}

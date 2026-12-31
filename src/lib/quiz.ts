@@ -1,4 +1,4 @@
-export type Round = "song" | "translate" | "wrapped" | "hints";
+export type Round = "warmup" | "song" | "translate" | "wrapped" | "hints";
 export type Phase = "lobby" | "open" | "closed" | "reveal" | "scores";
 
 export type Question = {
@@ -6,7 +6,7 @@ export type Question = {
   round: Round;
   title: string; // song title, or the answer in the hints round
   artist: string;
-  lyrics: string; // translated lyrics, or a custom question in Wrapped
+  lyrics: string; // translated lyrics, or the question itself in Wrapped and the warm-up
   people: string[]; // participants who had the song high on their list
   hints: string[];
   others?: string[]; // wrong names picked by hand for Wrapped; random ones fill up
@@ -36,9 +36,10 @@ export type CheerRow = { team_id: string; qid: string; payload: Cheers };
 export const MAX_CHEERS = 300; // per team and answer
 export type Team = { id: string; token: string; name: string; bonus: number };
 
-export const ROUND_ORDER: Round[] = ["song", "translate", "wrapped", "hints"];
+export const ROUND_ORDER: Round[] = ["warmup", "song", "translate", "wrapped", "hints"];
 
 export const ROUNDS: Record<Round, { name: string; rule: string }> = {
+  warmup: { name: "Oppvarming", rule: "Ett svar. 1 poeng." },
   song: { name: "Hør og gjett", rule: "Låt og artist. 1 poeng for hver." },
   translate: { name: "Tapt i oversettelsen", rule: "Teksten er oversatt. Hvilken låt er det egentlig? 1 poeng for låt, 1 for artist." },
   wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år?" },
@@ -138,12 +139,14 @@ export function autoStep(quiz: Quiz, state: GameState, teams: Team[], answers: A
   const to = (phase: Phase, qid = state.qid, hint = state.hint): GameState => ({ phase, qid, hint, at: now });
 
   if (state.phase === "open" && !state.hold && teams.length && teams.every((t) => isDone(q, state, t, answers))) {
+    // The host judges the warm-up before the answer shows.
+    if (q.round === "warmup") return to("closed");
     const moreHints = q.round === "hints" && state.hint < q.hints.length - 1;
     const allSolved = teams.every((t) => hasSolved(q, t, answers));
     return moreHints && !allSolved ? to("open", q.id, state.hint + 1) : to("reveal");
   }
-  // The host checks the typed answers in the song round before moving on.
-  if (state.phase === "reveal" && q.round !== "song") {
+  // The host checks the typed answers in these rounds before moving on.
+  if (state.phase === "reveal" && q.round !== "song" && q.round !== "warmup") {
     const wait = SHOW_ANSWER_MS + (q.round === "wrapped" ? LAND_AT_MS + 500 : 0);
     if (now - state.at < wait) return null;
     const next = nextQuestion(quiz, q.id);
@@ -190,6 +193,10 @@ export function scoreboard(quiz: Quiz, state: GameState, teams: Team[], answers:
     .map((r) => ({ ...r, place: 1 + rows.filter((o) => o.points > r.points).length }));
 }
 
+/** With no answer on file, it is whatever the host marked as right. */
+const judged = (q: Question, answers: Answer[]) =>
+  q.round === "warmup" ? (answers.find((a) => a.qid === q.id && a.marks.title)?.payload.title ?? "Ingen visste det") : "";
+
 export type PublicState = ReturnType<typeof publicState>;
 
 /** Identifies the "page" on show; a new one swipes in. */
@@ -230,14 +237,14 @@ export function publicState(
           total: inRound.length,
           hint: state.hint,
           lyrics: q.round === "translate" ? q.lyrics : "",
-          ask: q.round === "wrapped" ? q.lyrics : "",
+          ask: q.round === "wrapped" || q.round === "warmup" ? q.lyrics : "",
           hints: q.round === "hints" ? q.hints.slice(0, state.hint + 1) : [],
           participants: q.round === "wrapped" ? optionsFor(q, quiz.participants) : [],
           // The wrapped song is played out loud, so naming it gives nothing away.
           song: q.round === "wrapped" ? { title: q.title, artist: q.artist, cover: q.cover ?? "" } : null,
         }
       : null,
-    answer: q && revealed ? { title: q.title.split("|")[0].trim(), artist: q.artist.split("|")[0].trim(), cover: q.cover ?? "", people: q.people } : null,
+    answer: q && revealed ? { title: q.title.split("|")[0].trim() || judged(q, answers), artist: q.artist.split("|")[0].trim(), cover: q.cover ?? "", people: q.people } : null,
     scores: state.phase === "scores" ? board : null,
     cheers: { mine: cheersOf(here.filter((c) => c.team_id === me?.id)), others: cheersOf(here.filter((c) => c.team_id !== me?.id)) },
     me: me

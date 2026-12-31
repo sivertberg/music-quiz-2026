@@ -6,6 +6,8 @@ import { ROUND_ORDER, ROUNDS, sortQuestions, type Question, type Quiz, type Roun
 
 type Props = { quiz: Quiz; act: (body: Record<string, unknown>) => Promise<boolean>; busy: boolean };
 
+const noSong = (r: Round) => r === "hints" || r === "warmup";
+
 export function Editor({ quiz, act, busy }: Props) {
   // null means "no unsaved edits": show what the server has.
   const [draft, setDraft] = useState<Quiz | null>(null);
@@ -53,14 +55,15 @@ export function Editor({ quiz, act, busy }: Props) {
                   <button className="btn-sm" aria-label="Flytt ned" onClick={() => move(q, 1)}>↓</button>
                   <button className="btn-sm" onClick={() => setQs(cur.questions.filter((x) => x.id !== q.id))}>Slett</button>
                 </div>
-                <input className="input" aria-label={r === "hints" ? "Svar" : "Låt"} placeholder={r === "hints" ? "Svar" : "Låt"} value={q.title} onChange={(e) => patch(q.id, { title: e.target.value, cover: "" })} />
-                {r !== "hints" && <input className="input" aria-label="Artist" placeholder="Artist" value={q.artist} onChange={(e) => patch(q.id, { artist: e.target.value, cover: "" })} />}
-                {r !== "hints" && (
+                <input className="input" aria-label={noSong(r) ? "Svar" : "Låt"} placeholder={r === "warmup" ? "Svar (kan stå tomt, da bestemmer du hvem som har rett)" : noSong(r) ? "Svar" : "Låt"} value={q.title} onChange={(e) => patch(q.id, { title: e.target.value, cover: "" })} />
+                {!noSong(r) && <input className="input" aria-label="Artist" placeholder="Artist" value={q.artist} onChange={(e) => patch(q.id, { artist: e.target.value, cover: "" })} />}
+                {!noSong(r) && (
                   <div className="flex items-center gap-3">
                     <Cover src={q.cover ?? ""} className="size-14" />
                     <input className="input" aria-label="Lenke til cover" placeholder="Cover: finnes automatisk når du lagrer" value={q.cover ?? ""} onChange={(e) => patch(q.id, { cover: e.target.value })} />
                   </div>
                 )}
+                {r === "warmup" && <input className="input" aria-label="Spørsmål" placeholder="Spørsmål" value={q.lyrics} onChange={(e) => patch(q.id, { lyrics: e.target.value })} />}
                 {r === "wrapped" && <input className="input" aria-label="Eget spørsmål" placeholder={`Eget spørsmål (ellers: ${ROUNDS.wrapped.rule})`} value={q.lyrics} onChange={(e) => patch(q.id, { lyrics: e.target.value })} />}
                 {r === "translate" && <textarea className="input" rows={4} aria-label="Oversatt tekst" placeholder="Oversatt tekst (vises på skjermen, kan stå tom)" value={q.lyrics} onChange={(e) => patch(q.id, { lyrics: e.target.value })} />}
                 {r === "hints" && [0, 1, 2].map((h) => (

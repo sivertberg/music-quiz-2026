@@ -11,6 +11,7 @@
 
 /* Every round repaints the whole screen, so a glance tells you where you are. */
 :root, [data-round="lobby"] { --bg: #17142b; --fg: #fff8ea; }
+[data-round="warmup"] { --bg: #ff9ed2; --fg: #17142b; }
 [data-round="song"] { --bg: #ff6b4a; --fg: #17142b; }
 [data-round="translate"] { --bg: #8fc7ff; --fg: #17142b; }
 [data-round="wrapped"] { --bg: #121212; --fg: #ffa598; }

@@ -55,7 +55,7 @@ export function Reveal({ q, answer, elapsed, mix = LOOKS.mix, picked }: RevealPr
     );
   return (
     <div className="flex flex-wrap items-center gap-5 rounded-3xl bg-ink p-6 text-paper">
-      <Cover src={answer.cover} className="size-[6.5em]" />
+      {q.round !== "warmup" && <Cover src={answer.cover} className="size-[6.5em]" />}
       <div className="min-w-[8em] flex-1">
       <p className="font-semibold text-sun">Fasit</p>
       <p className="mt-1 text-[1.8em] leading-tight font-extrabold">{answer.title}</p>
