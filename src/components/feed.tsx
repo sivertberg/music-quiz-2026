@@ -83,10 +83,11 @@ function Embed({ clip }: { clip: Post }) {
       />
       <p className="feed-by">
         <span className="min-w-0 truncate">@{clip.by}</span>
-        {/* Embeds drop the music from picture posts, so offer the original. */}
-        <a className="shrink-0 underline underline-offset-4" href={`https://www.instagram.com/${clip.still ? "p" : "reel"}/${clip.post}/`} target="_blank" rel="noreferrer">
-          {clip.still ? "Se med lyd på Instagram" : "Åpne i Instagram"}
-        </a>
+        {!clip.still && (
+          <a className="shrink-0 underline underline-offset-4" href={`https://www.instagram.com/reel/${clip.post}/`} target="_blank" rel="noreferrer">
+            Åpne i Instagram
+          </a>
+        )}
       </p>
     </>
   );
