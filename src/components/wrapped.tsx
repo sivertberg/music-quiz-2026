@@ -120,25 +120,34 @@ export function WrappedSong({ q, small }: { q: Q; small: boolean }) {
   );
 }
 
-export const ROULETTE_MS = 2600;
+/** From the host's click until every phone lands on the answer together. */
+const LAND_AT_MS = 4500;
+const timeLeft = (elapsed: number) => Math.max(0, LAND_AT_MS - elapsed);
+
+/** Fades in just after the roulette lands. */
+export function Late({ elapsed, children }: { elapsed: number; children: React.ReactNode }) {
+  const [delay] = useState(() => timeLeft(elapsed) + 400);
+  return <span className="late" style={{ animationDelay: `${delay}ms` }}>{children}</span>;
+}
 
 /** Spins through every name, slowing down, then lands on the answer. */
-export function WrappedReveal({ names, people }: { names: string[]; people: string[] }) {
+export function WrappedReveal({ names, people, elapsed }: { names: string[]; people: string[]; elapsed: number }) {
+  const [total] = useState(() => timeLeft(elapsed)); // fixed when the reveal arrives
   const [i, setI] = useState(0);
   const [done, setDone] = useState(false);
   useEffect(() => {
-    const quick = names.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const quick = !total || names.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     let timer: ReturnType<typeof setTimeout>;
     const step = () => {
-      const p = (performance.now() - start) / ROULETTE_MS;
+      const p = (performance.now() - start) / total;
       if (quick || p >= 1) return setDone(true);
       setI((n) => n + 1);
-      timer = setTimeout(step, 55 + 260 * p ** 3);
+      timer = setTimeout(step, Math.min(55 + 260 * p ** 3, total * (1 - p) + 1));
     };
     timer = setTimeout(step, 0);
     return () => clearTimeout(timer);
-  }, [names.length]);
+  }, [names.length, total]);
 
   if (!done)
     return (

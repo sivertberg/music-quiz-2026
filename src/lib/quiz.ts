@@ -12,7 +12,7 @@ export type Question = {
 };
 
 export type Quiz = { participants: string[]; questions: Question[] };
-export type GameState = { phase: Phase; qid: string | null; hint: number };
+export type GameState = { phase: Phase; qid: string | null; hint: number; at?: number };
 export type Payload = { title?: string; artist?: string; people?: string[] };
 export type Marks = { title?: boolean; artist?: boolean };
 export type Answer = {
@@ -131,6 +131,7 @@ export function publicState(
   teams: Team[],
   answers: Answer[],
   me: Team | null,
+  now = Date.now(),
 ) {
   const q = quiz.questions.find((x) => x.id === state.qid) ?? null;
   const inRound = q ? quiz.questions.filter((x) => x.round === q.round) : [];
@@ -147,6 +148,8 @@ export function publicState(
     );
   return {
     phase: q || state.phase === "scores" ? state.phase : ("lobby" as Phase),
+    // Time since the host moved on, by the server's clock, so phones can sync up.
+    elapsed: Math.max(0, now - (state.at ?? 0)),
     teams: teams.map((t) => ({ id: t.id, name: t.name, answered: done(t) })),
     question: q && state.phase !== "lobby" && state.phase !== "scores"
       ? {

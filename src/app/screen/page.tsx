@@ -20,7 +20,7 @@ export default function ScreenPage() {
           <>
             <RoundHeader q={q} />
             <QuestionBody q={q} revealed={!!data.answer} />
-            {data.answer && <Reveal q={q} answer={data.answer} />}
+            {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} />}
             {!data.answer && (
               <div>
                 <p className="mb-3 font-bold">

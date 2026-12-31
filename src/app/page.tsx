@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
-import { WrappedBackdrop } from "@/components/wrapped";
+import { Late, WrappedBackdrop } from "@/components/wrapped";
 import { call, usePoll, useStored } from "@/lib/client";
 import type { Payload, PublicState } from "@/lib/quiz";
 
@@ -35,7 +35,9 @@ export default function TeamPage() {
             <div className="flex justify-between gap-4 font-bold">
               <span className="min-w-0 break-words">{me.name}</span>
               {/* Held back in Wrapped so the total can't spoil the roulette. */}
-              <span key={`${q?.id}-${data.phase}`} className={`shrink-0 tabular-nums ${q?.round === "wrapped" && data.answer ? "late" : ""}`}>{me.points} poeng</span>
+              <span className="shrink-0 tabular-nums">
+                {q?.round === "wrapped" && data.answer ? <Late key={q.id} elapsed={data.elapsed}>{me.points} poeng</Late> : `${me.points} poeng`}
+              </span>
             </div>
             {q ? (
               <Play key={`${q.id}-${q.hint}`} data={data} q={q} me={me} token={token!} refresh={refresh} />
@@ -101,6 +103,8 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const isHints = q.round === "hints";
+  const result = me.earned ? `Dere fikk ${me.earned} poeng!` : "Ingen poeng denne gangen.";
+  const answered = data.teams.filter((t) => t.answered).length;
   const showForm = data.phase === "open" && !me.solved && (!saved || editing);
   const empty = q.round === "wrapped" ? !draft.people?.length : !draft.title?.trim() && !draft.artist?.trim();
 
@@ -128,10 +132,10 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
     <>
       <RoundHeader q={q} />
       <QuestionBody q={q} revealed={!!data.answer} />
-      {data.answer && <Reveal q={q} answer={data.answer} />}
+      {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} />}
       {data.answer && (
-        <p className={`text-2xl font-extrabold ${q.round === "wrapped" ? "late" : ""}`}>
-          {me.earned ? `Dere fikk ${me.earned} poeng!` : "Ingen poeng denne gangen."}
+        <p className="text-2xl font-extrabold">
+          {q.round === "wrapped" ? <Late elapsed={data.elapsed}>{result}</Late> : result}
         </p>
       )}
       {me.solved && !data.answer && <p className="text-3xl font-extrabold">Riktig! Hold det for dere selv.</p>}
@@ -168,11 +172,12 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
         </form>
       )}
       {!showForm && !data.answer && !me.solved && (
-        <div className="mt-auto rounded-3xl border-2 border-current p-5">
+        <div className="panel mt-auto rounded-3xl border-2 border-current p-5">
           <p className="font-extrabold">
             {!saved ? "Svarene er stengt" : data.phase === "open" ? (isHints ? "Svar sendt. Vent på neste hint." : "Svar sendt") : "Svarene er stengt. Dere svarte:"}
           </p>
           {saved && <p className="mt-1 break-words">{saved.people?.join(", ") ?? [saved.title, saved.artist].filter(Boolean).join(" – ")}</p>}
+          {data.phase === "open" && <p className="mt-1">{answered} av {data.teams.length} lag har svart</p>}
           {saved && data.phase === "open" && !isHints && (
             <button className="mt-3 font-bold underline underline-offset-4" onClick={() => { setDraft(saved); setEditing(true); }}>
               Endre svaret

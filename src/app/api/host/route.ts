@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   switch (b?.action) {
     case "state": {
       if (!PHASES.includes(b.phase)) return fail(400, "Ugyldig steg.");
-      const state = { phase: b.phase, qid: b.qid ?? null, hint: Number(b.hint) || 0 };
+      const state = { phase: b.phase, qid: b.qid ?? null, hint: Number(b.hint) || 0, at: Date.now() };
       await run(db().from("game").update({ state } as never).eq("id", 1));
       break;
     }

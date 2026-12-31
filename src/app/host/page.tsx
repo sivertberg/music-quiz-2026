@@ -1,5 +1,6 @@
 "use client";
 
+import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { Editor } from "@/components/editor";
 import { Lost } from "@/components/shared";
@@ -127,9 +128,16 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
             )}
           </div>
         ) : (
-          <div>
+          <div className="flex flex-wrap items-center gap-8">
+            <div className="rounded-2xl bg-paper p-4 text-center font-bold text-ink">
+              <QRCodeSVG value={location.origin} size={260} bgColor="#fff8ea" fgColor="#17142b" />
+              <p className="mt-2">{location.host}</p>
+            </div>
+            <div className="min-w-60 flex-1">
             <h1 className="text-4xl font-extrabold">{qs.length ? "Klar til start" : "Ingen spørsmål ennå"}</h1>
-            <p className="mt-2">{qs.length ? `${teams.length} lag er med. Vis storskjermen så folk kan skanne koden.` : "Legg dem inn under Spørsmål."}</p>
+            <p className="mt-2">{qs.length ? `${teams.length} lag er med. La folk skanne koden, eller send dem lenken.` : "Legg dem inn under Spørsmål."}</p>
+            <button className="btn-sm mt-4" onClick={() => navigator.clipboard.writeText(location.origin)}>Kopier lenken</button>
+            </div>
           </div>
         )}
         <div className="flex flex-wrap gap-2">

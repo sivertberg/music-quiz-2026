@@ -35,8 +35,8 @@ export function QuestionBody({ q, revealed }: { q: Q; revealed: boolean }) {
   return null;
 }
 
-export function Reveal({ q, answer }: { q: Q; answer: NonNullable<PublicState["answer"]> }) {
-  if (q.round === "wrapped") return <WrappedReveal names={q.participants} people={answer.people} />;
+export function Reveal({ q, answer, elapsed }: { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number }) {
+  if (q.round === "wrapped") return <WrappedReveal names={q.participants} people={answer.people} elapsed={elapsed} />;
   return (
     <div className="rounded-3xl bg-ink p-6 text-paper">
       <p className="font-semibold text-sun">Fasit</p>
