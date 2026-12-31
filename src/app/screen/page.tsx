@@ -2,6 +2,7 @@
 
 import { QRCodeSVG } from "qrcode.react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
+import { WrappedBackdrop } from "@/components/wrapped";
 import { usePoll } from "@/lib/client";
 import type { PublicState } from "@/lib/quiz";
 
@@ -12,21 +13,22 @@ export default function ScreenPage() {
   const answered = data.teams.filter((t) => t.answered).length;
   return (
     <main data-round={q?.round ?? "lobby"} className="stage">
+      {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} />}
       {lost && <Lost />}
-      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col justify-center gap-10 p-10 text-3xl">
+      <div className="screen-type mx-auto flex min-h-dvh w-[88vw] flex-col justify-center gap-[1.2em] py-10">
         {q ? (
           <>
             <RoundHeader q={q} />
-            <QuestionBody q={q} />
+            <QuestionBody q={q} revealed={!!data.answer} />
             {data.answer && <Reveal q={q} answer={data.answer} />}
             {!data.answer && (
               <div>
                 <p className="mb-3 font-bold">
                   {data.phase === "open" ? `${answered} av ${data.teams.length} har svart` : "Svarene er stengt"}
                 </p>
-                <ul className="flex flex-wrap gap-2 text-2xl">
+                <ul className="flex flex-wrap gap-2 text-[0.8em]">
                   {data.teams.map((t) => (
-                    <li key={t.id} className={`rounded-full border-2 border-ink px-4 py-1 font-semibold ${t.answered ? "bg-ink text-paper" : ""}`}>{t.name}</li>
+                    <li key={t.id} className={`chip rounded-full px-4 py-1 font-semibold ${t.answered ? "chip-on" : ""}`}>{t.name}</li>
                   ))}
                 </ul>
               </div>
@@ -34,20 +36,20 @@ export default function ScreenPage() {
           </>
         ) : data.scores ? (
           <>
-            <h1 className="text-7xl font-extrabold tracking-tight">Stillingen</h1>
+            <h1 className="text-[2.4em] font-extrabold tracking-tight">Stillingen</h1>
             <Board rows={data.scores} />
           </>
         ) : (
           <div className="grid items-center gap-12 md:grid-cols-[1fr_auto]">
             <div>
-              <h1 className="text-8xl leading-[0.95] font-extrabold tracking-tight">Musikk&shy;quiz <span className="text-sun">2026</span></h1>
+              <h1 className="text-[3.2em] leading-[0.95] font-extrabold tracking-tight">Musikk&shy;quiz <span className="text-sun">2026</span></h1>
               <p className="mt-6">Skann koden og skriv inn lagnavnet. Én telefon per lag.</p>
-              <ul className="mt-8 flex flex-wrap gap-2 text-2xl">
+              <ul className="mt-8 flex flex-wrap gap-2 text-[0.8em]">
                 {data.teams.map((t) => <li key={t.id} className="rounded-full bg-sun px-4 py-1 font-bold text-ink">{t.name}</li>)}
               </ul>
             </div>
-            <div className="rounded-3xl bg-paper p-6 text-center text-xl font-bold text-ink">
-              <QRCodeSVG value={location.origin} size={300} bgColor="#fff8ea" fgColor="#17142b" />
+            <div className="rounded-3xl bg-paper p-6 text-center text-[0.65em] font-bold text-ink">
+              <QRCodeSVG value={location.origin} size={300} className="h-auto w-[24vw]" bgColor="#fff8ea" fgColor="#17142b" />
               <p className="mt-4">{location.host}</p>
             </div>
           </div>

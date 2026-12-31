@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
+import { WrappedBackdrop } from "@/components/wrapped";
 import { call, usePoll, useStored } from "@/lib/client";
 import type { Payload, PublicState } from "@/lib/quiz";
 
@@ -24,6 +25,7 @@ export default function TeamPage() {
   const q = me ? data.question : null;
   return (
     <main data-round={q?.round ?? "lobby"} className="stage">
+      {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} />}
       {lost && <Lost />}
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5 text-lg">
         {!me ? (
@@ -32,7 +34,8 @@ export default function TeamPage() {
           <>
             <div className="flex justify-between gap-4 font-bold">
               <span className="min-w-0 break-words">{me.name}</span>
-              <span className="shrink-0 tabular-nums">{me.points} poeng</span>
+              {/* Held back in Wrapped so the total can't spoil the roulette. */}
+              <span key={`${q?.id}-${data.phase}`} className={`shrink-0 tabular-nums ${q?.round === "wrapped" && data.answer ? "late" : ""}`}>{me.points} poeng</span>
             </div>
             {q ? (
               <Play key={`${q.id}-${q.hint}`} data={data} q={q} me={me} token={token!} refresh={refresh} />
@@ -124,10 +127,10 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
   return (
     <>
       <RoundHeader q={q} />
-      <QuestionBody q={q} />
+      <QuestionBody q={q} revealed={!!data.answer} />
       {data.answer && <Reveal q={q} answer={data.answer} />}
       {data.answer && (
-        <p className="text-2xl font-extrabold">
+        <p className={`text-2xl font-extrabold ${q.round === "wrapped" ? "late" : ""}`}>
           {me.earned ? `Dere fikk ${me.earned} poeng!` : "Ingen poeng denne gangen."}
         </p>
       )}
@@ -135,12 +138,12 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
       {showForm && (
         <form onSubmit={submit} className="mt-auto flex flex-col gap-3">
           {q.round === "wrapped" ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {q.participants.map((p) => {
                 const on = draft.people?.includes(p) ?? false;
                 return (
                   <button key={p} type="button" aria-pressed={on} onClick={() => toggle(p)}
-                    className={`rounded-2xl border-2 border-ink px-3 py-4 font-bold break-words ${on ? "bg-ink text-paper" : ""}`}>
+                    className={`chip min-w-0 rounded-2xl px-1 py-3.5 text-base font-bold break-words ${on ? "chip-on" : ""}`}>
                     {p}
                   </button>
                 );

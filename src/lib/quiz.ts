@@ -29,7 +29,7 @@ export const ROUND_ORDER: Round[] = ["song", "translate", "wrapped", "hints"];
 export const ROUNDS: Record<Round, { name: string; rule: string }> = {
   song: { name: "Hør og gjett", rule: "Hvilken låt er det, og hvem er artisten? 1 poeng for hver." },
   translate: { name: "Tapt i oversettelsen", rule: "Teksten er oversatt. Hvilken låt er det egentlig? 1 poeng for låt, 1 for artist." },
-  wrapped: { name: "Wrapped", rule: "Hvem hadde denne høyt på lista si? +1 for hver riktig, −1 for hver feil." },
+  wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år? +1 for hver riktig, −1 for hver feil." },
   hints: { name: "Tre hint", rule: "Ett svar per hint. Riktig på første gir 3 poeng, så 2, så 1." },
 };
 
@@ -159,7 +159,7 @@ export function publicState(
           hints: q.round === "hints" ? q.hints.slice(0, state.hint + 1) : [],
           participants: q.round === "wrapped" ? quiz.participants : [],
           // The wrapped song is played out loud, so naming it gives nothing away.
-          song: q.round === "wrapped" ? [q.title, q.artist].filter(Boolean).join(" – ") : "",
+          song: q.round === "wrapped" ? { title: q.title, artist: q.artist } : null,
         }
       : null,
     answer: q && revealed ? { title: q.title.split("|")[0].trim(), artist: q.artist.split("|")[0].trim(), people: q.people } : null,
