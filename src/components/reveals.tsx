@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bowling, DriveBy, Duel, SixSeven, Wanted, type ShowProps } from "./shows";
+import { Bowling, Claw, DriveBy, Duel, Rocket, SixSeven, Wanted, type ShowProps } from "./shows";
 import { useRoulette } from "./wrapped";
 
 type Props = { names: string[]; people: string[]; elapsed: number; picked?: string };
@@ -23,10 +23,12 @@ const bowling = { name: "Bowling", Style: show(Bowling) };
 const duel = { name: "Duell", Style: show(Duel) };
 const driveBy = { name: "Drive-by", Style: show(DriveBy) };
 const sixSeven = { name: "67", Style: show(SixSeven) };
+const claw = { name: "Klo", Style: show(Claw) };
+const rocket = { name: "Rakett", Style: show(Rocket) };
 const wanted = { name: "Ettersøkt", Style: show(Wanted) };
 
 /** One per question. Smooth to begin with, sillier by the end. */
-export const REVEALS = [spin, cards, knockout, slots, tunnel, mandala, sixSeven, bowling, duel, driveBy, slots, bowling, wanted];
+export const REVEALS = [spin, cards, knockout, slots, tunnel, mandala, sixSeven, bowling, duel, driveBy, claw, rocket, wanted];
 
 /** Every reveal lands at the same moment; only the road there differs. */
 export function WrappedReveal({ style, ...p }: Props & { style: number }) {

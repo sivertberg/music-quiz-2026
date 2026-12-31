@@ -252,6 +252,30 @@ button:disabled { cursor: default; opacity: 0.45; }
 .guy.is-dim { opacity: 0.6; }
 .guy.is-spotted { z-index: 2; scale: 1.14; transition-duration: 0.1s; }
 .guy.is-off { animation: run-off 0.6s cubic-bezier(0.5, 0, 0.8, 0.6) forwards; }
+/* Claw machine. --low is how far the cable runs to reach a head in the pit. */
+.show-in { --high: 9cqh; --low: calc(86cqh - 28cqw - 5.6rem); }
+.rail { position: absolute; inset: 0 -50vw auto; height: 0.9rem; background: rgb(255 255 255 / 0.85); }
+.claw { position: absolute; top: 0.9rem; width: 5rem; margin-left: -2.5rem; z-index: 4; transition: left 0.3s ease-in-out; }
+.claw i { display: block; width: 0.35rem; height: var(--high); margin: auto; background: #fff; transition: height 0.34s ease-in-out; }
+.claw.is-low i { height: var(--low); }
+.claw.is-home i { height: 2cqh; }
+.claw svg { display: block; width: 100%; overflow: visible; }
+.prong { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; transform-origin: 34px 14px; transform: rotate(16deg); transition: transform 0.15s 0.2s; }
+.prong.is-right { transform-origin: 46px 14px; transform: rotate(-16deg); }
+.is-shut .prong { transform: none; }
+.in-pit.is-held { bottom: calc(14% + var(--low) - var(--high)); transition: bottom 0.34s ease-in-out; }
+.in-pit.is-held .guy-svg { animation: wobble 0.25s ease-in-out infinite alternate; }
+/* Rockets */
+.rocket .guy-svg { width: 74%; }
+.rocket.is-launched { bottom: 58%; transition: bottom var(--climb) cubic-bezier(0.5, 0, 0.8, 0.8); }
+.rocket.is-up { bottom: 44%; scale: 1.7; transition: scale 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), left 0.35s cubic-bezier(0.3, 1.2, 0.4, 1), bottom 0.35s; }
+.flame { transform-origin: 50px 138px; animation: flame 0.09s linear infinite alternate; }
+.burst { position: absolute; }
+.burst i { position: absolute; width: 2.4rem; height: 0.5rem; border-radius: 1rem; transform-origin: 0 50%; animation: spark 1.3s cubic-bezier(0.1, 0.75, 0.3, 1) both; }
+.rocket.is-shot { --drop: 95cqh; }
+@keyframes flame { from { transform: scaleY(0.7); } to { transform: scaleY(1.25) scaleX(0.9); } }
+@keyframes spark { from { transform: rotate(var(--a)) translateX(0) scaleX(0.2); opacity: 0; } 10% { opacity: 1; } 60% { opacity: 1; } to { transform: rotate(var(--a)) translateX(calc(var(--far) * 12rem)) scaleX(0.5); opacity: 0; } }
+
 /* 67 */
 .digit { position: absolute; left: 6%; top: 15%; width: 44%; text-align: center; color: var(--fg); font-size: min(11rem, 44cqw); line-height: 1; animation: weigh 0.32s ease-in-out infinite alternate; }
 .digit.is-seven { left: 50%; color: #fff; animation-delay: -0.32s; }
@@ -275,7 +299,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes guy-in { from { transform: translateY(40cqh); } }
 @keyframes jitter { to { transform: scaleY(0.96) rotate(1deg); } }
 @keyframes look { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
-@keyframes shot { 30% { transform: translateY(-3rem) rotate(calc(var(--way) * 15deg)); } to { transform: translateY(45cqh) rotate(calc(var(--way) * 120deg)); } }
+@keyframes shot { 30% { transform: translateY(-3rem) rotate(calc(var(--way) * 15deg)); } to { transform: translateY(var(--drop, 45cqh)) rotate(calc(var(--way) * 120deg)); } }
 @keyframes hat-off { to { transform: translate(calc(var(--way) * 40px), -170px) rotate(calc(var(--way) * 420deg)); opacity: 0; } }
 @keyframes recoil { from { transform: translateX(-1.1rem) rotate(-14deg); } }
 @keyframes bullet { from { clip-path: inset(0 100% 0 0); } 60% { clip-path: inset(0 0 0 30%); } to { clip-path: inset(0 0 0 100%); } }

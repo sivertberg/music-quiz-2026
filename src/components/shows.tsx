@@ -57,7 +57,7 @@ function Face({ out, mad }: { out: boolean; mad: boolean }) {
   );
 }
 
-function Guy({ wear, color, out = false, mad = false }: { wear: "cowboy" | "cap" | "shades" | "hands"; color: string; out?: boolean; mad?: boolean }) {
+function Guy({ wear, color, out = false, mad = false }: { wear: "cowboy" | "cap" | "shades" | "hands" | "none"; color: string; out?: boolean; mad?: boolean }) {
   return (
     <svg viewBox="0 0 100 130" className="guy-svg">
       <path d="M34 112v12M66 112v12" stroke="#121212" strokeWidth="9" strokeLinecap="round" />
@@ -284,6 +284,75 @@ export function SixSeven({ names, winner, elapsed, picked, after }: ShowProps) {
         return (
           <div key={name} className={`guy is-weighing ${gone ? "is-shot" : ""} ${done && k < 0 ? "is-up" : ""}`} style={spot(i, names.length)}>
             <Guy wear="hands" color={BODY[i % 4]} />
+            <Tag name={name} mine={name === picked} />
+          </div>
+        );
+      })}
+    </Stage>
+  );
+}
+
+/** An arcade claw. It drops the first one it picks, as they always do. */
+export function Claw({ names, winner, elapsed, picked, after }: ShowProps) {
+  const { done, live, total } = useRoulette(names.length, elapsed);
+  // Over the wrong one, down, up, whoops; over the right one, down, up.
+  const beat = useBeats(total, [0.04, 0.2, 0.35, 0.5, 0.58, 0.72, 0.87]);
+  const losers = names.filter((n) => n !== winner);
+  const target = beat < 5 ? (losers[1] ?? winner) : winner;
+  const down = beat === 2 || beat === 6;
+  const held = beat === 3 ? target : beat === 7 ? winner : null;
+  const x = done || !beat ? 50 : ((names.indexOf(target) + 0.5) / names.length) * 100;
+  return (
+    <Stage done={done} live={live} winner={winner} after={after}>
+      <div className="rail" />
+      <div className={`claw ${down ? "is-low" : ""} ${done ? "is-home" : ""}`} style={{ left: `${x}%` }}>
+        <i />
+        <svg viewBox="0 0 80 60" className={held || down ? "is-shut" : ""}>
+          <path className="prong" d="M34 14q-26 6-24 26l12 16" />
+          <path className="prong is-right" d="M46 14q26 6 24 26l-12 16" />
+          <rect x="26" y="0" width="28" height="18" rx="6" fill="#ffa598" stroke="#121212" strokeWidth="4" />
+        </svg>
+      </div>
+      {names.map((name, i) => (
+        <div key={name} className={`guy in-pit ${name === held && !done ? "is-held" : ""} ${done ? (name === winner ? "is-up" : "is-off") : ""}`} style={spot(i, names.length)}>
+          <Guy wear="none" color={BODY[i % 4]} mad={beat >= 4 && beat < 7 && name === losers[1]} />
+          <Tag name={name} mine={name === picked} />
+        </div>
+      ))}
+    </Stage>
+  );
+}
+
+const Sparks = ({ x, y, delay }: { x: number; y: number; delay: number }) => (
+  <div className="burst" style={{ left: `${x}%`, top: `${y}%` }}>
+    {Array.from({ length: 18 }, (_, k) => (
+      <i key={k} style={{ "--a": `${k * 20}deg`, "--far": k % 2 ? 1 : 0.6, background: k % 5 ? BODY[k % 4] : "#fff", animationDelay: `${delay}s` } as React.CSSProperties} />
+    ))}
+  </div>
+);
+
+/** Four rockets go up. Three are duds. */
+export function Rocket({ names, winner, elapsed, picked, after }: ShowProps) {
+  const { done, live, total } = useRoulette(names.length, elapsed);
+  const beat = useBeats(total, [0.14, 0.42, 0.62, 0.82]); // lift-off, then one dud at a time
+  const losers = names.filter((n) => n !== winner);
+  return (
+    <Stage done={done} live={live} winner={winner} after={after}>
+      {done && <><Sparks x={50} y={36} delay={0} /><Sparks x={20} y={22} delay={0.25} /><Sparks x={80} y={26} delay={0.45} /><Sparks x={50} y={14} delay={0.7} /></>}
+      {names.map((name, i) => {
+        const k = losers.indexOf(name);
+        const dud = k >= 0 && (done || beat - 1 > k);
+        return (
+          <div key={name} className={`guy rocket ${beat ? "is-launched" : ""} ${dud ? "is-shot" : ""} ${done && k < 0 ? "is-up" : ""}`} style={{ ...spot(i, names.length), "--climb": `${Math.round(total * 0.86)}ms` } as React.CSSProperties}>
+            {done && k < 0 ? <Guy wear="none" color={BODY[i % 4]} /> : (
+              <svg viewBox="0 0 100 180" className="guy-svg">
+                {beat > 0 && !dud && <path className="flame" d="M34 138q16 56 32 0z" fill="#fff" stroke="#ff4d3d" strokeWidth="6" />}
+                <path d="M24 96l-18 34v12l22-10zM76 96l18 34v12l-22-10z" fill="#fff" stroke="#121212" strokeWidth="4" />
+                <path d="M50 0q32 30 30 78l-6 62H26l-6-62q-2-48 30-78z" fill={BODY[i % 4]} stroke="#121212" strokeWidth="4" />
+                <path d="M50 0q19 17 26 40H24q7-23 26-40z" fill="#fff" stroke="#121212" strokeWidth="4" />
+                <g transform="translate(10 24) scale(0.8)"><Face out={dud} mad={false} /></g>
+              </svg>
+            )}
             <Tag name={name} mine={name === picked} />
           </div>
         );
