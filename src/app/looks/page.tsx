@@ -40,7 +40,7 @@ export default function LooksPage() {
   const wrapped = round === "wrapped";
   const right = NAMES[(n + 2) % NAMES.length];
   const q: NonNullable<PublicState["question"]> = {
-    id, round, number: (n % 12) + 1, total: 12, hint: 0, lyrics: "", ask: "", hints: [],
+    id, round, number: (n % 13) + 1, total: 13, hint: 0, lyrics: "", ask: "", hints: [],
     participants: wrapped ? NAMES : [], song: wrapped ? { title, artist, cover } : null,
   };
   const me = { id: "me", name: "Testlaget", points: 7, answers: sent ? [{ hint: 0, payload: sent }] : [], solved: false, earned: open ? null : wrapped ? Number(sent?.people?.[0] === right) : 1 };
@@ -50,7 +50,7 @@ export default function LooksPage() {
     cheers: { mine: { fire: 0, skull: 0 }, others: { fire: 0, skull: 0 } },
   };
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col" style={{ "--show-top": "8rem" } as React.CSSProperties}>
       <nav className="z-10 shrink-0 space-y-2 bg-ink p-2 text-paper">
         <div className="flex gap-2 overflow-x-auto">
           {TABS.map((t, i) => (
