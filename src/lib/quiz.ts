@@ -121,7 +121,7 @@ const isDone = (q: Question, state: GameState, team: Team, answers: Answer[]) =>
   hasSolved(q, team, answers) ||
   answers.some((a) => a.team_id === team.id && a.qid === q.id && a.hint === state.hint);
 
-export const LAND_AT_MS = 4500; // the Wrapped roulette stops here
+export const LAND_AT_MS = 2600; // the Wrapped roulette stops here
 const SHOW_ANSWER_MS = 5000;
 
 /** The step the quiz should take by itself now, or null to stay put. */

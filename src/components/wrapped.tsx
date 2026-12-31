@@ -154,22 +154,5 @@ export function useRoulette(count: number, elapsed: number) {
     timer = setTimeout(step, 0);
     return () => clearTimeout(timer);
   }, [count, total]);
-  return { i, done };
-}
-
-/** Spins through every name, then lands on the answer. */
-export function WrappedReveal({ names, people, elapsed }: { names: string[]; people: string[]; elapsed: number }) {
-  const { i, done } = useRoulette(names.length, elapsed);
-
-  if (!done)
-    return (
-      <p aria-hidden className="wide text-[3em] leading-none break-words opacity-70">{names[i % names.length]}</p>
-    );
-  return (
-    <ul role="status" className={`wide leading-[0.95] text-white ${people.length > 2 ? "text-[2.2em]" : "text-[3.8em]"}`}>
-      {(people.length ? people : ["Ingen!"]).map((p, k) => (
-        <li key={p} className="land break-words" style={{ animationDelay: `${k * 350}ms` }}>{p}</li>
-      ))}
-    </ul>
-  );
+  return { i, done, live: total > 0 };
 }

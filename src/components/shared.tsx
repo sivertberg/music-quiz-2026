@@ -1,6 +1,8 @@
+import { LOOKS } from "@/lib/looks";
 import { ROUNDS, type PublicState } from "@/lib/quiz";
 import { MysteryRecord } from "./record";
-import { Cover, StoryBar, WrappedReveal, WrappedSong } from "./wrapped";
+import { WrappedReveal } from "./reveals";
+import { Cover, StoryBar, WrappedSong } from "./wrapped";
 
 type Q = NonNullable<PublicState["question"]>;
 type Row = NonNullable<PublicState["scores"]>[number];
@@ -40,8 +42,10 @@ export function QuestionBody({ q, answer, open, form = false }: BodyProps) {
   return null;
 }
 
-export function Reveal({ q, answer, elapsed }: { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number }) {
-  if (q.round === "wrapped") return <WrappedReveal names={q.participants} people={answer.people} elapsed={elapsed} />;
+type RevealProps = { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number; mix?: boolean; picked?: string };
+
+export function Reveal({ q, answer, elapsed, mix = LOOKS.mix, picked }: RevealProps) {
+  if (q.round === "wrapped") return <WrappedReveal style={mix ? q.number - 1 : 0} names={q.participants} people={answer.people} elapsed={elapsed} picked={picked} />;
   if (q.round === "song")
     return (
       <div role="status">

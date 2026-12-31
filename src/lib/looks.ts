@@ -1,6 +1,6 @@
 export type Looks = {
-  cards: boolean; // Wrapped: names as cards that are locked in, then knocked out
+  mix: boolean; // Wrapped: a different reveal for each question, instead of the name spin every time
 };
 
 /** What the quiz wears tonight. Try the alternatives at /looks. */
-export const LOOKS: Looks = { cards: false };
+export const LOOKS: Looks = { mix: false };

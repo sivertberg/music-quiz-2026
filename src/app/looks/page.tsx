@@ -15,9 +15,9 @@ const SONGS = [
 ];
 const NAMES = ["Kari", "Per", "Anne-Lise", "Ola"];
 const TABS: { name: string; looks: Looks; round: "song" | "wrapped" }[] = [
-  { name: "Plate", looks: { cards: false }, round: "song" },
-  { name: "Wrapped", looks: { cards: false }, round: "wrapped" },
-  { name: "Wrapped kort", looks: { cards: true }, round: "wrapped" },
+  { name: "Plate", looks: { mix: false }, round: "song" },
+  { name: "Wrapped", looks: { mix: false }, round: "wrapped" },
+  { name: "Wrapped miks", looks: { mix: true }, round: "wrapped" },
 ];
 
 /** Try every look with demo songs. Nothing here touches the real quiz. */
@@ -61,7 +61,7 @@ export default function LooksPage() {
           <button className="btn-sm flex-1" onClick={() => go(tab, n + 1)}>Neste spørsmål</button>
         </div>
       </nav>
-      <main data-round={round} data-tint={q.number % 5} className="stage flex-1 overflow-y-auto !overflow-x-hidden !min-h-0">
+      <main data-round={round} data-tint={q.number % 5} className="stage flex-1 !overflow-x-hidden !overflow-y-auto !min-h-0">
         {wrapped && <WrappedBackdrop excited={!open} />}
         <div className="mx-auto flex min-h-full max-w-md overflow-clip flex-col gap-6 p-5 text-lg">
           <Play key={id} data={data} q={q} me={me} looks={looks} refresh={async () => {}} cheer={async () => {}} send={async (d) => setSent(d)} />
