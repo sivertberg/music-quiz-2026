@@ -21,7 +21,7 @@ button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
-.stage { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); min-height: 100dvh; overflow-x: clip; }
+.stage { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); min-height: 100dvh; overflow: clip; }
 
 @layer components {
   .btn { @apply rounded-2xl bg-ink px-6 py-4 text-xl font-bold text-paper; }
@@ -132,58 +132,6 @@ button:disabled { cursor: default; opacity: 0.45; }
   .screen-type > .deck { position: fixed; right: 3vw; top: 14vh; width: 46vw; height: 72vh; max-width: none; margin: 0; }
 }
 
-/* Other song looks, see src/lib/looks.ts */
-.deck:is(.deck-tape, .deck-disco).is-tight { --disc: min(92cqw, 100cqh); border: 0; overflow: visible; }
-.tape {
-  position: absolute; left: 50%; top: 50%; width: min(94cqw, 154cqh); translate: -50% -50%; rotate: -3deg;
-  filter: drop-shadow(0 0.6rem 0 rgb(23 20 43 / 0.25)); transition: width 0.7s cubic-bezier(0.32, 0.72, 0, 1), translate 0.7s, rotate 0.7s;
-}
-.reel { animation: spin-label 2.6s linear infinite; }
-.is-stopped .reel { animation-play-state: paused; }
-.is-revealed .tape { width: calc(var(--disc) * 1.3); translate: calc(-50% + min(14cqw, 22cqh)) -46%; rotate: 8deg; }
-
-.speaker { position: absolute; top: 0; left: 50%; width: var(--disc); aspect-ratio: 1; translate: -50% 0; }
-.deck-speaker.is-revealed { --disc: min(80cqw, 100cqh); }
-.cone, .cone-in, .wave { position: absolute; border-radius: 50%; }
-.cone {
-  inset: 3%; border: 0.5rem solid var(--fg); display: grid; place-items: center;
-  background: radial-gradient(circle closest-side, #17142b 78%, var(--label) 78.5% 84%, #17142b 84.5% 90%, var(--label) 90.5%);
-  animation: thump 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
-}
-.cone-in {
-  inset: 16%; display: grid; place-items: center; color: #17142b; font-size: calc(var(--disc) * 0.26);
-  background: radial-gradient(circle closest-side, var(--label) 46%, #17142b 46.5% 50%, #3a345e 50.5% 60%, #2a2546 60.5% 74%, #3a345e 74.5% 88%, #2a2546 88.5%);
-  animation: thump-in 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
-}
-.wave { inset: 3%; border: 0.35rem solid var(--fg); opacity: 0; animation: wave 2.2s linear infinite; }
-.is-stopped :is(.cone, .cone-in, .wave) { animation-play-state: paused; }
-.burst {
-  position: absolute; inset: 15%; display: grid; place-items: center; overflow: hidden; rotate: -5deg; background: #17142b; color: var(--bg);
-  font-size: 7rem; border: 0.4rem solid #fff8ea; animation: burst 0.6s cubic-bezier(0.2, 1.5, 0.3, 1) both;
-}
-.burst img, .drop img { width: 100%; height: 100%; object-fit: cover; }
-
-[data-round="song"][data-look="disco"] { --bg: #2a0f5c; --fg: #fff8ea; --label: #ffc93c; }
-[data-look="disco"][data-round="song"] .btn { background: #ffc93c; color: #17142b; }
-.disco-room { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.ball {
-  position: absolute; top: 0; left: 50%; width: calc(var(--disc) * 0.96); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
-  box-shadow: 0 0 4rem rgb(255 95 162 / 0.45);
-  transition: width 0.7s cubic-bezier(0.32, 0.72, 0, 1), translate 0.8s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.ball canvas { width: 100%; height: 100%; }
-.is-revealed .ball { width: calc(var(--disc) * 0.8); translate: calc(-50% + min(24cqw, 38cqh)) -8%; }
-.drop {
-  position: absolute; top: 4cqh; left: 50%; width: var(--disc); aspect-ratio: 1; translate: calc(-50% - min(10cqw, 16cqh)) 0; rotate: -3deg;
-  display: grid; place-items: center; overflow: hidden; background: #ffc93c; color: #17142b; font-size: 7rem; border: 0.4rem solid #fff8ea;
-  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.45); animation: drop 0.8s cubic-bezier(0.3, 1.4, 0.4, 1) both;
-}
-@keyframes thump { 0%, 60%, 100% { scale: 1; } 14% { scale: 1.025; } }
-@keyframes thump-in { 0%, 60%, 100% { scale: 1; } 14% { scale: 1.08; } }
-@keyframes wave { from { scale: 1; opacity: 0.6; } to { scale: 1.9; opacity: 0; } }
-@keyframes burst { from { scale: 0.1; rotate: 25deg; } }
-@keyframes drop { from { transform: translateY(-110vh) rotate(14deg); } }
-
 /* Wrapped round */
 [data-round="wrapped"] header { color: #fff; text-shadow: 0 0 0.5em #121212, 0 0 0.2em #121212; }
 [data-round="wrapped"] .btn { background: var(--fg); color: var(--bg); }
@@ -220,23 +168,52 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes land { from { transform: scale(0.4) rotate(-4deg); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 
-/* Wavy Wrapped */
-[data-scene="1"] { --fg: #c7ff4a; }
-[data-scene="2"] { --fg: #ff9ef0; }
-[data-scene="3"] { --fg: #80e3ff; }
-.wall { container-type: inline-size; flex: 1 1 0; min-height: 8.5rem; background: rgb(18 18 18 / 0.78); display: flex; flex-direction: column; justify-content: center; margin-inline: -1.25rem; overflow: clip; line-height: 1; }
-.wall > p { flex-shrink: 0; font-size: min(27cqw, 118cqw / var(--n)); white-space: pre; }
-.wall-name { text-align: center; color: #fff; padding-block: 0.12em; animation: land 0.7s cubic-bezier(0.2, 1.3, 0.3, 1) both; }
-.wall-name span { display: inline-block; animation: bob 1.5s calc(var(--i) * 0.12s) ease-in-out infinite alternate; }
-.wall .wall-echo { display: flex; width: max-content; color: transparent; -webkit-text-stroke: 1.5px var(--fg); text-shadow: none; animation: roll 26s linear infinite, fade 0.5s 0.35s both; }
-.wall .wall-echo.is-back { animation-direction: reverse, normal; }
-.wall ~ * .late { display: inline-block; border-radius: 99px; padding: 0.25em 0.8em; background: #121212; color: #fff; }
-@keyframes bob { from { transform: translateY(-0.09em) rotate(-2deg); } to { transform: translateY(0.09em) rotate(2deg); } }
-@keyframes roll { to { transform: translateX(-50%); } }
+/* Wrapped names as cards. Placed by hand so the winner can grow to fill the lot. */
+.cards { position: relative; height: 9.25rem; --gap: 0.75rem; }
+.card {
+  --w: calc((100% - var(--gap)) / 2); --h: calc((100% - var(--gap)) / 2);
+  position: absolute; left: calc(var(--col) * (var(--w) + var(--gap))); top: calc(var(--row) * (var(--h) + var(--gap))); width: var(--w); height: var(--h);
+  display: grid; place-items: center; padding: 0 0.6rem; border: 2px solid var(--fg); border-radius: 1rem; overflow: hidden;
+  background: rgb(18 18 18 / 0.7); color: var(--fg); font-size: 1.25rem; font-weight: 700; line-height: 1; overflow-wrap: anywhere;
+  transition: scale 0.25s cubic-bezier(0.2, 1.8, 0.4, 1), opacity 0.3s, background-color 0.12s, color 0.12s,
+    left 0.6s cubic-bezier(0.3, 1.3, 0.4, 1), top 0.6s cubic-bezier(0.3, 1.3, 0.4, 1), width 0.6s cubic-bezier(0.3, 1.3, 0.4, 1), height 0.6s cubic-bezier(0.3, 1.3, 0.4, 1), font-size 0.6s cubic-bezier(0.3, 1.3, 0.4, 1);
+  animation: deal 0.55s calc(var(--i) * 70ms + 150ms) cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+}
+.card:disabled { opacity: 1; }
+button.card:active { scale: 0.93; }
+/* A drop of colour spreads from the middle when a card is picked. */
+.card::before { content: ""; position: absolute; z-index: -1; width: 130%; aspect-ratio: 1; border-radius: 50%; background: var(--fg); scale: 0; transition: scale 0.4s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.card { isolation: isolate; }
+.card.is-picked { color: #121212; scale: 1.04; z-index: 1; }
+.card.is-picked::before { scale: 1; }
+.cards.has-pick .card:not(.is-picked) { opacity: 0.6; }
+.cards.is-sent .card:not(.is-picked) { opacity: 0.35; scale: 0.94; }
+.cards.is-sent .is-picked { animation: lock-in 0.5s cubic-bezier(0.2, 1.4, 0.3, 1), throb 1.6s 0.5s ease-in-out infinite; }
+/* The hunt: a light jumps from card to card. */
+.cards.is-hunting .card { opacity: 0.55; scale: 0.96; animation: none; }
+.cards.is-hunting .card.is-lit { opacity: 1; scale: 1.09; background: #fff; color: #121212; border-color: #fff; z-index: 2; box-shadow: 0 0 2.5rem rgb(255 255 255 / 0.7); transition-duration: 0.08s; }
+.cards.is-hunting .card::before { opacity: 0; }
+.cards.is-hunting .is-picked { color: var(--fg); outline: 3px solid var(--fg); outline-offset: 3px; }
+.cards.is-hunting .is-picked.is-lit { color: #121212; }
+.cards.is-landed .card { opacity: 1; transition-delay: 0.12s; }
+.cards.is-landed .is-out { animation: knocked-out 0.75s calc(var(--i) * 60ms) cubic-bezier(0.5, 0, 0.9, 0.6) forwards; }
+.cards.is-landed .is-winner { animation: none; scale: 1; z-index: 3; color: #121212; border-color: transparent; background: linear-gradient(90deg, #ffa598, #ffd6cf, #ff7a68, #ffa598) 0 0 / 300% 100%; }
+.cards.is-landed .is-winner::before { display: none; }
+.cards.is-landed .is-winner { animation: foil 5s linear infinite; text-shadow: none; }
+.cards.is-landed .is-alone { left: 0; top: 0; width: 100%; height: 100%; font-size: min(4.6rem, 118vw / var(--len), 34rem / var(--len)); }
+.card-tag { position: absolute; left: 0.9rem; top: 0.7rem; font: 700 0.95rem/1 var(--font-sans); letter-spacing: 0; }
+.confetti { position: absolute; left: 50%; top: 50%; z-index: 4; width: 0.6rem; height: 0.95rem; pointer-events: none; animation: confetti 1.7s 0.25s cubic-bezier(0.15, 0.7, 0.5, 1) both; }
+@keyframes deal { from { transform: translateY(5rem) rotate(calc((var(--col) - 0.5) * 24deg)); opacity: 0; } }
+@keyframes lock-in { 0% { transform: scale(1.25) rotate(-3deg); } 45% { transform: scale(0.94) rotate(1deg); } }
+@keyframes throb { 50% { box-shadow: 0 0 1.8rem var(--fg); } }
+@keyframes knocked-out { 15% { transform: translateY(-0.8rem); } to { transform: translate(calc((var(--col) - 0.5) * 9rem), 70vh) rotate(calc((var(--col) - 0.5) * 160deg)); opacity: 0.2; } }
+@keyframes foil { to { background-position: -300% 0; } }
+@keyframes confetti { 0% { transform: translate(-50%, -50%) scale(0); } 12% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .reel, .cone, .cone-in, .wave, .burst, .drop, .wall-name, .wall-name span, .wall .wall-echo { animation: none; }
-  .tape, .ball { transition: none; }
+  .card, .cards.is-sent .is-picked, .cards.is-landed :is(.is-winner, .is-out), .confetti { animation: none; }
+  .cards.is-landed .is-out, .confetti { visibility: hidden; }
+  .card { transition: none; }
   .cheer { bottom: 40vh; animation-name: fade; animation-direction: reverse; }
   .wrapped-canvas { transition: none; }
   .rise, .land, .late, .wrapped-cover, .disc-label, .disc-shine, .sleeve, .slam, .feed-hint { animation: none; }

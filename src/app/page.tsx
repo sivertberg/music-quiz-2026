@@ -6,7 +6,6 @@ import { Play } from "@/components/play";
 import { Board, Lost } from "@/components/shared";
 import { Late, WrappedBackdrop } from "@/components/wrapped";
 import { call, usePoll, useStored } from "@/lib/client";
-import { LOOKS, sceneOf } from "@/lib/looks";
 import { coverOf, pageOf, type PublicState } from "@/lib/quiz";
 
 export default function TeamPage() {
@@ -27,8 +26,8 @@ export default function TeamPage() {
   const me = token ? data.me : null;
   const q = me ? data.question : null;
   return (
-    <main data-round={q?.round ?? "lobby"} data-tint={q ? q.number % 5 : undefined} data-look={LOOKS.song} data-scene={sceneOf(q)} className="stage">
-      {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} scene={sceneOf(q)} />}
+    <main data-round={q?.round ?? "lobby"} data-tint={q ? q.number % 5 : undefined} className="stage">
+      {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} />}
       {lost && <Lost />}
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5 text-lg">
         {!me ? (

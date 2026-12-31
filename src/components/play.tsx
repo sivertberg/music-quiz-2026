@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheerButtons } from "@/components/cheers";
+import { NameCards } from "@/components/cards";
 import { QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { Late } from "@/components/wrapped";
 import { LOOKS, type Looks } from "@/lib/looks";
@@ -46,17 +47,50 @@ export function Play({ data, q, me, send, cheer, refresh, looks = LOOKS }: PlayP
   const pick = (p: string) =>
     setDraft({ people: [p] });
 
+  if (q.round === "wrapped" && looks.cards)
+    return (
+      <>
+        <RoundHeader q={q} />
+        <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} />
+        <form onSubmit={submit} className="mt-auto flex flex-col gap-4">
+          <NameCards names={q.participants} picked={(showForm ? draft : saved)?.people?.[0]} onPick={showForm ? pick : undefined}
+            sent={!showForm} answer={data.answer?.people} elapsed={data.elapsed} won={!!me.earned} />
+          {error && <p role="alert" className="font-bold">{error}</p>}
+          {/* One height throughout, so the cards never move under a finger. */}
+          <div className="flex min-h-15 items-center justify-between gap-3">
+            {data.answer ? (
+              <>
+                <p className="text-2xl leading-tight font-extrabold text-white"><Late elapsed={data.elapsed}>{result}</Late></p>
+                <CheerButtons cheers={data.cheers} send={cheer} />
+              </>
+            ) : showForm ? (
+              <button className="btn w-full" disabled={busy || empty}>{busy ? "Sender …" : "Lås svaret"}</button>
+            ) : (
+              <>
+                <p className="late font-bold text-white">
+                  {data.phase === "open" ? `Låst! ${answered} av ${data.teams.length} lag har svart` : "Svarene er stengt"}
+                </p>
+                {saved && data.phase === "open" && (
+                  <button type="button" className="shrink-0 font-bold text-white underline underline-offset-4" onClick={() => { setDraft(saved); setEditing(true); }}>Endre</button>
+                )}
+              </>
+            )}
+          </div>
+        </form>
+      </>
+    );
+
   return (
     <>
       <RoundHeader q={q} />
-      <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} form={showForm} looks={looks} />
-      {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} looks={looks} />}
+      <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} form={showForm} />
+      {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} />}
       {data.answer && (
         <div className="flex items-center justify-between gap-3">
           <p className="text-2xl leading-tight font-extrabold">
             {q.round === "wrapped" ? <Late elapsed={data.elapsed}>{result}</Late> : result}
           </p>
-          <CheerButtons cheers={data.cheers} send={cheer} />
+          {q.round === "wrapped" && <CheerButtons cheers={data.cheers} send={cheer} />}
         </div>
       )}
       {me.solved && !data.answer && <p className="text-3xl font-extrabold">Riktig! Hold det for dere selv.</p>}
