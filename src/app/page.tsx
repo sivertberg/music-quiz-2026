@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { WaitingFeed } from "@/components/feed";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { Late, WrappedBackdrop } from "@/components/wrapped";
 import { call, usePoll, useStored } from "@/lib/client";
@@ -47,10 +48,13 @@ export default function TeamPage() {
                 <Board rows={data.scores} me={me.id} />
               </>
             ) : (
-              <div className="my-auto">
-                <h1 className="text-5xl font-extrabold tracking-tight">Dere er med!</h1>
-                <p className="mt-3 text-xl">Vi starter snart. La denne siden stå åpen.</p>
-              </div>
+              <>
+                <div>
+                  <h1 className="text-4xl font-extrabold tracking-tight">Dere er med!</h1>
+                  <p className="mt-1">Vi starter snart. La denne siden stå åpen.</p>
+                </div>
+                <WaitingFeed />
+              </>
             )}
           </>
         )}
