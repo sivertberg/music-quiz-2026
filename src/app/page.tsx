@@ -50,8 +50,8 @@ export default function TeamPage() {
             ) : (
               <>
                 <div>
-                  <h1 className="text-4xl font-extrabold tracking-tight">Dere er med!</h1>
-                  <p className="mt-1">Vi starter snart. La denne siden stå åpen.</p>
+                  <h1 className="text-3xl leading-none font-extrabold tracking-tight">Dere er med!</h1>
+                  <p className="mt-1.5 text-base">Vi starter snart. La denne siden stå åpen.</p>
                 </div>
                 <WaitingFeed />
               </>
