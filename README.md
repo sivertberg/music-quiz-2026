@@ -5,8 +5,8 @@ A live music quiz: one phone per team, a host panel and a big screen.
 | Page | For |
 |---|---|
 | `/` | Teams: join and answer |
-| `/skjerm` | Big screen: QR code, questions, scoreboard |
-| `/vert` | Host: questions, run the quiz, approve answers (needs `HOST_PIN`) |
+| `/screen` | Big screen: QR code, questions, scoreboard |
+| `/host` | Host: questions, run the quiz, approve answers (needs `HOST_PIN`) |
 
 Next.js on Vercel, Supabase for storage. Phones poll the server every 1.5 s.
 Questions live only in the database, since this repo is public.

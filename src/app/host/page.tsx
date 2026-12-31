@@ -74,7 +74,7 @@ function Host({ pin, logout }: { pin: string; logout: () => void }) {
       <nav className="mb-6 flex flex-wrap items-center gap-2">
         <button className={`btn-sm ${tab === "run" ? "bg-paper text-ink" : ""}`} onClick={() => setTab("run")}>Kjør quiz</button>
         <button className={`btn-sm ${tab === "edit" ? "bg-paper text-ink" : ""}`} onClick={() => setTab("edit")}>Spørsmål ({data.quiz.questions.length})</button>
-        <a className="btn-sm ml-auto" href="/skjerm" target="_blank">Åpne storskjerm</a>
+        <a className="btn-sm ml-auto" href="/screen" target="_blank">Åpne storskjerm</a>
       </nav>
       {error && <p role="alert" className="mb-4 rounded-lg bg-sun p-3 font-bold text-ink">{error}</p>}
       {/* Hidden, not unmounted, so unsaved edits survive a tab switch. */}
@@ -170,7 +170,7 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
                     <div className="flex flex-wrap gap-2 py-2">
                       <button className="btn-sm" aria-label={`Ett poeng mindre til ${r.name}`} disabled={busy} onClick={() => act({ action: "bonus", team: t.id, bonus: t.bonus - 1 })}>−1</button>
                       <button className="btn-sm" aria-label={`Ett poeng mer til ${r.name}`} disabled={busy} onClick={() => act({ action: "bonus", team: t.id, bonus: t.bonus + 1 })}>+1</button>
-                      <button className="btn-sm" onClick={() => prompt("Åpne denne på lagets nye telefon:", `${location.origin}/?lag=${t.token}`)}>Ny telefon</button>
+                      <button className="btn-sm" onClick={() => prompt("Åpne denne på lagets nye telefon:", `${location.origin}/?team=${t.token}`)}>Ny telefon</button>
                       <button className="btn-sm" disabled={busy} onClick={() => confirm(`Fjerne ${r.name} og alle svarene deres?`) && act({ action: "removeTeam", team: t.id })}>Fjern</button>
                     </div>
                   </details>

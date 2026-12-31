@@ -9,9 +9,9 @@ export default function TeamPage() {
   const [token, setToken] = useStored("quiz-token");
   const { data, lost, refresh } = usePoll<PublicState>("/api/state", "x-team-token", token ?? null);
 
-  // The host can hand a team its link if their phone dies: /?lag=<token>
+  // The host can hand a team its link if their phone dies: /?team=<token>
   useEffect(() => {
-    const t = new URLSearchParams(location.search).get("lag");
+    const t = new URLSearchParams(location.search).get("team");
     if (!t) return;
     history.replaceState(null, "", "/");
     setToken(t);
