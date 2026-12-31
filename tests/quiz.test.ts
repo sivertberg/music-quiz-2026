@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matches, publicState, questionPoints, scoreboard, type Answer, type Question } from "../src/lib/quiz.ts";
+import { autoStep, matches, publicState, questionPoints, scoreboard, type Answer, type Question } from "../src/lib/quiz.ts";
 
 const q = (o: Partial<Question>): Question => ({
   id: "q", round: "song", title: "SECRET TITLE", artist: "SECRET ARTIST", lyrics: "", people: [], hints: [], ...o,
@@ -34,11 +34,11 @@ test("song points, with host override", () => {
   assert.equal(questionPoints(q({}), [a({ title: "x" }, { marks: { title: true } })]), 1);
 });
 
-test("wrapped points never go below zero", () => {
+test("wrapped is one name, one point, no minus", () => {
   const w = q({ round: "wrapped", people: ["Ola", "Kari"] });
-  assert.equal(questionPoints(w, [a({ people: ["Ola", "Kari"] })]), 2);
-  assert.equal(questionPoints(w, [a({ people: ["Ola", "Per"] })]), 0);
-  assert.equal(questionPoints(w, [a({ people: ["Per", "Pål"] })]), 0);
+  assert.equal(questionPoints(w, [a({ people: ["Kari"] })]), 1);
+  assert.equal(questionPoints(w, [a({ people: ["Per"] })]), 0);
+  assert.equal(questionPoints(w, []), 0);
 });
 
 test("hints pay 3, 2, 1 and only the first right answer counts", () => {
@@ -67,4 +67,31 @@ test("public state leaks no answers, future hints or tokens before reveal", () =
   const w = { participants: ["Ola", "Kari"], questions: [q({ round: "wrapped", people: ["Ola"] })] };
   const out = publicState(w, { phase: "open", qid: "q", hint: 0 }, [team], [], team);
   assert.equal(out.answer, null);
+});
+
+test("automatic steps", () => {
+  const t2 = { ...team, id: "t2" };
+  const quiz = { participants: [], questions: [q({ id: "s" }), q({ id: "w", round: "wrapped" }), q({ id: "h", round: "hints", title: "Oslo", hints: ["1", "2", "3"] })] };
+  const step = (phase: "open" | "closed" | "reveal" | "scores" | "lobby", qid: string, hint: number, answers: Answer[], ms = 0, extra = {}) => {
+    const s = autoStep(quiz, { phase, qid, hint, at: 1000, ...extra }, [team, t2], answers, 1000 + ms);
+    return s && `${s.phase} ${s.qid} ${s.hint}`;
+  };
+  const by = (id: string, qid: string, hint = 0, title = "x") => a({ title }, { team_id: id, qid, hint });
+  assert.equal(step("open", "s", 0, [by("t", "s")]), null);
+  assert.equal(step("open", "s", 0, [by("t", "s"), by("t2", "s")]), "reveal s 0");
+  assert.equal(step("open", "s", 0, [by("t", "s"), by("t2", "s")], 0, { paused: true }), null);
+  assert.equal(step("open", "s", 0, [by("t", "s"), by("t2", "s")], 0, { hold: true }), null);
+  assert.equal(autoStep(quiz, { phase: "open", qid: "s", hint: 0, at: 1 }, [], [], 9), null, "no teams");
+  // hints: next hint while someone is still guessing, answer once all are right or hints run out
+  assert.equal(step("open", "h", 0, [by("t", "h", 0, "oslo"), by("t2", "h")]), "open h 1");
+  assert.equal(step("open", "h", 1, [by("t", "h", 0, "oslo"), by("t2", "h")]), null);
+  assert.equal(step("open", "h", 0, [by("t", "h", 0, "oslo"), by("t2", "h", 0, "oslo")]), "reveal h 0");
+  assert.equal(step("open", "h", 2, [by("t", "h", 2), by("t2", "h", 2)]), "reveal h 2");
+  // after the answer
+  assert.equal(step("reveal", "s", 0, [], 4900), null);
+  assert.equal(step("reveal", "s", 0, [], 5000), "open w 0");
+  assert.equal(step("reveal", "w", 0, [], 9900), null);
+  assert.equal(step("reveal", "w", 0, [], 10000), "open h 0");
+  assert.equal(step("reveal", "h", 2, [], 5000), "scores h 2");
+  for (const p of ["lobby", "closed", "scores"] as const) assert.equal(step(p, "s", 0, [by("t", "s"), by("t2", "s")], 99999), null);
 });

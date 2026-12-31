@@ -1,5 +1,6 @@
 "use client";
 
+import { flushSync } from "react-dom";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const POLL_MS = 1500;
@@ -23,19 +24,37 @@ export async function call<T = { ok: true }>(url: string, headers: Record<string
   return data;
 }
 
-/** Poll `url`. Keeps the last good data while the network is down. */
-export function usePoll<T>(url: string, header: string, value: string | null) {
+/** Swap pages with an upward swipe, where the browser supports it. */
+function swipe(update: () => void) {
+  if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return update();
+  const t = document.startViewTransition(() => flushSync(update));
+  // Skipped transitions reject, but the update itself still goes through.
+  t.ready.catch(() => {});
+  t.finished.catch(() => {});
+}
+
+/**
+ * Poll `url`. Keeps the last good data while the network is down.
+ * When `page` returns something new, the change is animated as a page swipe.
+ */
+export function usePoll<T>(url: string, header: string, value: string | null, page?: (data: T) => string) {
   const [data, setData] = useState<T | null>(null);
   const [status, setStatus] = useState<number | null>(null);
   const [misses, setMisses] = useState(0);
   const seq = useRef(0);
+  const shown = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     const mine = ++seq.current;
     try {
       const next = await call<T>(url, value ? { [header]: value } : {});
       if (mine !== seq.current) return; // a newer request is on its way
-      setData(next);
+      const to = page?.(next) ?? null;
+      const turned = shown.current !== null && to !== shown.current;
+      shown.current = to;
+      if (turned) swipe(() => setData(next));
+      else setData(next);
       setStatus(200);
       setMisses(0);
     } catch (e) {
@@ -43,7 +62,7 @@ export function usePoll<T>(url: string, header: string, value: string | null) {
       setStatus((e as { status: number }).status);
       setMisses((n) => n + 1);
     }
-  }, [url, header, value]);
+  }, [url, header, value, page]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;

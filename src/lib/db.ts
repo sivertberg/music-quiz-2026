@@ -1,7 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { sortQuestions, type Answer, type GameState, type Quiz, type Team } from "./quiz";
+import { autoStep, sortQuestions, type Answer, type GameState, type Quiz, type Team } from "./quiz";
 
 let client: ReturnType<typeof createClient> | null = null;
 
@@ -42,6 +42,27 @@ export async function load() {
   ]);
   const quiz = { ...game.quiz, questions: sortQuestions(game.quiz.questions) };
   return { state: game.state, quiz, teams, answers };
+}
+
+/**
+ * Load, and take any automatic step that is due. Every poll calls this, so the
+ * quiz moves on even if the host's browser tab is asleep.
+ */
+export async function loadAndStep() {
+  const all = await load();
+  const next = autoStep(all.quiz, all.state, all.teams, all.answers, Date.now());
+  if (!next) return all;
+  return (await setState(next, all.state.at)) ? { ...all, state: next } : load();
+}
+
+/**
+ * Move the quiz, but only if it is still on the step that began at `from`.
+ * Returns false when someone else, host or phone, got there first.
+ */
+export async function setState(next: GameState, from?: number) {
+  let q = db().from("game").update({ state: next } as never).eq("id", 1);
+  if (from !== undefined) q = q.eq("state->>at", String(from));
+  return (await run<unknown[]>(q.select("id"))).length > 0;
 }
 
 export function isHost(req: Request) {

@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (q.round === "wrapped") {
     const picked: unknown[] = Array.isArray(body.people) ? body.people : [];
     payload = { people: quiz.participants.filter((p) => picked.includes(p)) };
-    if (!payload.people?.length) return fail(400, "Velg minst én.");
+    if (payload.people?.length !== 1) return fail(400, "Velg én.");
   } else {
     payload = { title: text(body.title) };
     if (q.round !== "hints") payload.artist = text(body.artist);

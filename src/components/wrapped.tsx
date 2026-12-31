@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PublicState } from "@/lib/quiz";
+import { LAND_AT_MS, type PublicState } from "@/lib/quiz";
 
 type Q = NonNullable<PublicState["question"]>;
 
@@ -120,8 +120,7 @@ export function WrappedSong({ q, small }: { q: Q; small: boolean }) {
   );
 }
 
-/** From the host's click until every phone lands on the answer together. */
-const LAND_AT_MS = 4500;
+/** Counted from the server's clock, so every phone lands together. */
 const timeLeft = (elapsed: number) => Math.max(0, LAND_AT_MS - elapsed);
 
 /** Fades in just after the roulette lands. */

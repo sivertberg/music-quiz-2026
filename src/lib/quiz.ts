@@ -12,7 +12,11 @@ export type Question = {
 };
 
 export type Quiz = { participants: string[]; questions: Question[] };
-export type GameState = { phase: Phase; qid: string | null; hint: number; at?: number };
+export type GameState = { phase: Phase; qid: string | null; hint: number;
+  at?: number; // when this step began, server clock
+  paused?: boolean; // host has switched off automatic steps
+  hold?: boolean; // host reopened this question, so don't close it for them
+};
 export type Payload = { title?: string; artist?: string; people?: string[] };
 export type Marks = { title?: boolean; artist?: boolean };
 export type Answer = {
@@ -29,7 +33,7 @@ export const ROUND_ORDER: Round[] = ["song", "translate", "wrapped", "hints"];
 export const ROUNDS: Record<Round, { name: string; rule: string }> = {
   song: { name: "Hør og gjett", rule: "Hvilken låt er det, og hvem er artisten? 1 poeng for hver." },
   translate: { name: "Tapt i oversettelsen", rule: "Teksten er oversatt. Hvilken låt er det egentlig? 1 poeng for låt, 1 for artist." },
-  wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år? +1 for hver riktig, −1 for hver feil." },
+  wrapped: { name: "Wrapped", rule: "Hvem hadde denne på topp i år? Velg én. 1 poeng for riktig." },
   hints: { name: "Tre hint", rule: "Ett svar per hint. Riktig på første gir 3 poeng, så 2, så 1." },
 };
 
@@ -97,13 +101,43 @@ export function questionPoints(q: Question, answers: Answer[]) {
   const a = mine[0];
   if (!a) return 0;
   if (q.round === "wrapped") {
-    const picked = new Set(a.payload.people ?? []);
-    let sum = 0;
-    for (const p of picked) sum += q.people.includes(p) ? 1 : -1;
-    return Math.max(0, sum);
+    const [pick] = a.payload.people ?? [];
+    return pick && q.people.includes(pick) ? 1 : 0;
   }
   const v = verdict(q, a);
   return Number(v.title) + Number(v.artist);
+}
+
+const hasSolved = (q: Question, team: Team, answers: Answer[]) =>
+  q.round === "hints" && answers.some((a) => a.team_id === team.id && a.qid === q.id && verdict(q, a).title);
+
+/** Has this team nothing left to do on the current step? */
+const isDone = (q: Question, state: GameState, team: Team, answers: Answer[]) =>
+  hasSolved(q, team, answers) ||
+  answers.some((a) => a.team_id === team.id && a.qid === q.id && a.hint === state.hint);
+
+export const LAND_AT_MS = 4500; // the Wrapped roulette stops here
+const SHOW_ANSWER_MS = 5000;
+
+/** The step the quiz should take by itself now, or null to stay put. */
+export function autoStep(quiz: Quiz, state: GameState, teams: Team[], answers: Answer[], now: number): GameState | null {
+  const index = quiz.questions.findIndex((x) => x.id === state.qid);
+  const q = quiz.questions[index];
+  if (!q || state.paused || state.at === undefined) return null;
+  const to = (phase: Phase, qid = state.qid, hint = state.hint): GameState => ({ phase, qid, hint, at: now });
+
+  if (state.phase === "open" && !state.hold && teams.length && teams.every((t) => isDone(q, state, t, answers))) {
+    const moreHints = q.round === "hints" && state.hint < q.hints.length - 1;
+    const allSolved = teams.every((t) => hasSolved(q, t, answers));
+    return moreHints && !allSolved ? to("open", q.id, state.hint + 1) : to("reveal");
+  }
+  if (state.phase === "reveal") {
+    const wait = SHOW_ANSWER_MS + (q.round === "wrapped" ? LAND_AT_MS + 500 : 0);
+    if (now - state.at < wait) return null;
+    const next = quiz.questions[index + 1];
+    return next ? to("open", next.id, 0) : to("scores");
+  }
+  return null;
 }
 
 /** Totals. The current question stays out until its answer is revealed. */
@@ -124,6 +158,9 @@ export function scoreboard(quiz: Quiz, state: GameState, teams: Team[], answers:
 
 export type PublicState = ReturnType<typeof publicState>;
 
+/** Identifies the "page" on show; a new one swipes in. */
+export const pageOf = (s: PublicState) => s.question?.id ?? s.phase;
+
 /** What phones and the big screen may see. Never put unrevealed answers here. */
 export function publicState(
   quiz: Quiz,
@@ -138,19 +175,11 @@ export function publicState(
   const revealed = state.phase === "reveal";
   const board = scoreboard(quiz, state, teams, answers);
   const mine = me && q ? answers.filter((a) => a.team_id === me.id && a.qid === q.id) : [];
-  const done = (t: Team) =>
-    !!q &&
-    answers.some(
-      (a) =>
-        a.team_id === t.id &&
-        a.qid === q.id &&
-        (a.hint === state.hint || (q.round === "hints" && verdict(q, a).title)),
-    );
   return {
     phase: q || state.phase === "scores" ? state.phase : ("lobby" as Phase),
     // Time since the host moved on, by the server's clock, so phones can sync up.
     elapsed: Math.max(0, now - (state.at ?? 0)),
-    teams: teams.map((t) => ({ id: t.id, name: t.name, answered: done(t) })),
+    teams: teams.map((t) => ({ id: t.id, name: t.name, answered: !!q && isDone(q, state, t, answers) })),
     question: q && state.phase !== "lobby" && state.phase !== "scores"
       ? {
           id: q.id,
@@ -173,7 +202,7 @@ export function publicState(
           name: me.name,
           points: board.find((r) => r.id === me.id)?.points ?? 0,
           answers: mine.map((a) => ({ hint: a.hint, payload: a.payload })),
-          solved: !!q && q.round === "hints" && mine.some((a) => verdict(q, a).title),
+          solved: !!q && hasSolved(q, me, answers),
           earned: q && revealed ? questionPoints(q, mine) : null,
         }
       : null,

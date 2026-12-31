@@ -4,10 +4,10 @@ import { QRCodeSVG } from "qrcode.react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { WrappedBackdrop } from "@/components/wrapped";
 import { usePoll } from "@/lib/client";
-import type { PublicState } from "@/lib/quiz";
+import { pageOf, type PublicState } from "@/lib/quiz";
 
 export default function ScreenPage() {
-  const { data, lost } = usePoll<PublicState>("/api/state", "x-team-token", null);
+  const { data, lost } = usePoll<PublicState>("/api/state", "x-team-token", null, pageOf);
   if (!data) return <main className="stage grid place-items-center text-3xl">{lost ? <Lost /> : "Laster …"}</main>;
   const q = data.question;
   const answered = data.teams.filter((t) => t.answered).length;

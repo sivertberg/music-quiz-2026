@@ -90,7 +90,9 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
   const qs = quiz.questions;
   const index = qs.findIndex((x) => x.id === state.qid);
   const q = qs[index] as Question | undefined;
-  const go = (phase: GameState["phase"], qid = state.qid, hint = state.hint) => act({ action: "state", phase, qid, hint });
+  const go = (phase: GameState["phase"], qid = state.qid, hint = state.hint, extra: Partial<GameState> = {}) =>
+    act({ action: "state", phase, qid, hint, paused: state.paused, from: state.at, ...extra });
+  const previous = qs[index - 1] as Question | undefined;
   const upcoming = qs[index + 1] as Question | undefined;
   const lastHint = q?.round === "hints" ? Math.max(0, q.hints.length - 1) : 0;
   const answeredNow = q ? answers.filter((a) => a.qid === q.id && a.hint === state.hint).length : 0;
@@ -143,26 +145,33 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
         <div className="flex flex-wrap gap-2">
           {main && <button className="btn flex-1 !bg-sun !text-ink" disabled={busy} onClick={main.run}>{main.label}</button>}
           {q && state.phase === "open" && state.hint < lastHint && <button className="btn-sm" disabled={busy} onClick={() => go("closed")}>Steng nå</button>}
-          {q && state.phase === "closed" && <button className="btn-sm" disabled={busy} onClick={() => go("open")}>Åpne igjen</button>}
+          {q && state.phase === "closed" && <button className="btn-sm" disabled={busy} onClick={() => go("open", q.id, state.hint, { hold: true })}>Åpne igjen</button>}
           {q && state.phase === "reveal" && upcoming && <button className="btn-sm" disabled={busy} onClick={() => go("scores")}>Vis stillingen</button>}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <button className="btn-sm" disabled={busy} aria-pressed={!!state.paused} onClick={() => act({ action: "pause", paused: !state.paused })}>
+            {state.paused ? "Skru på automatikk" : "Pause automatikk"}
+          </button>
+          <p className="min-w-48 flex-1 text-paper/75">
+            {state.paused
+              ? "Pauset. Du styrer alt selv."
+              : state.phase === "open" && state.hold
+                ? "Åpnet på nytt. Steng selv når alle er klare."
+                : "Fasiten kommer når alle lag har svart. Neste spørsmål kommer 5 sekunder etter fasiten."}
+          </p>
         </div>
         {q && state.phase !== "lobby" && state.phase !== "scores" && (
           <div>
             <h2 className="mb-1 font-bold">Svar {state.phase === "open" && `(${answeredNow} av ${teams.length})`}</h2>
             {q.round !== "wrapped" && <p className="mb-3 text-sm text-paper/75">Trykk på et svar for å bytte mellom riktig og feil.</p>}
-            <ul className="space-y-2">
-              {teams.map((t) => {
-                const mine = answers.filter((a) => a.team_id === t.id && a.qid === q.id);
-                return (
-                  <li key={t.id} className="rounded-xl bg-paper/10 p-3">
-                    <div className="flex justify-between gap-3 font-bold"><span className="min-w-0 break-words">{t.name}</span><span className="shrink-0">{questionPoints(q, mine)} p</span></div>
-                    {!mine.length && <p className="text-paper/60">Ikke svart</p>}
-                    {mine.map((a) => <AnswerLine key={a.hint} q={q} a={a} act={act} busy={busy} />)}
-                  </li>
-                );
-              })}
-            </ul>
+            <AnswerList q={q} teams={teams} answers={answers} act={act} busy={busy} />
           </div>
+        )}
+        {q && previous && state.phase !== "lobby" && (
+          <details>
+            <summary className="cursor-pointer font-bold">Rett forrige: {previous.title}</summary>
+            <div className="mt-2"><AnswerList q={previous} teams={teams} answers={answers} act={act} busy={busy} /></div>
+          </details>
         )}
       </section>
       <aside className="space-y-8">
@@ -194,7 +203,7 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
             {qs.map((x, i) => (
               <li key={x.id}>
                 <button className={`w-full py-1 text-left text-sm ${x.id === state.qid ? "text-sun" : ""}`} disabled={busy}
-                  onClick={() => confirm(`Åpne spørsmål ${i + 1} for svar?`) && go("open", x.id, 0)}>
+                  onClick={() => confirm(`Åpne spørsmål ${i + 1} for svar?`) && go("open", x.id, 0, { hold: answers.some((a) => a.qid === x.id) })}>
                   {i + 1}. {ROUNDS[x.round].name}: {x.title}
                 </button>
               </li>
@@ -207,6 +216,26 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
         </button>
       </aside>
     </div>
+  );
+}
+
+function AnswerList({ q, teams, answers, act, busy }: { q: Question; teams: Team[]; answers: Answer[]; act: Act; busy: boolean }) {
+  return (
+    <ul className="space-y-2">
+      {teams.map((t) => {
+        const mine = answers.filter((a) => a.team_id === t.id && a.qid === q.id);
+        return (
+          <li key={t.id} className="rounded-xl bg-paper/10 p-3">
+            <div className="flex justify-between gap-3 font-bold">
+              <span className="min-w-0 break-words">{t.name}</span>
+              <span className="shrink-0">{questionPoints(q, mine)} p</span>
+            </div>
+            {!mine.length && <p className="text-paper/60">Ikke svart</p>}
+            {mine.map((a) => <AnswerLine key={a.hint} q={q} a={a} act={act} busy={busy} />)}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

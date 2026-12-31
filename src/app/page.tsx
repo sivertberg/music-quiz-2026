@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { Late, WrappedBackdrop } from "@/components/wrapped";
 import { call, usePoll, useStored } from "@/lib/client";
-import type { Payload, PublicState } from "@/lib/quiz";
+import { pageOf, type Payload, type PublicState } from "@/lib/quiz";
 
 export default function TeamPage() {
   const [token, setToken] = useStored("quiz-token");
-  const { data, lost, refresh } = usePoll<PublicState>("/api/state", "x-team-token", token ?? null);
+  const { data, lost, refresh } = usePoll<PublicState>("/api/state", "x-team-token", token ?? null, pageOf);
 
   // The host can hand a team its link if their phone dies: /?team=<token>
   useEffect(() => {
@@ -122,11 +122,8 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
     }
     setBusy(false);
   }
-  const toggle = (p: string) =>
-    setDraft((d) => {
-      const people = d.people ?? [];
-      return { people: people.includes(p) ? people.filter((x) => x !== p) : [...people, p] };
-    });
+  const pick = (p: string) =>
+    setDraft({ people: [p] });
 
   return (
     <>
@@ -146,7 +143,7 @@ function Play({ data, q, me, token, refresh }: PlayProps) {
               {q.participants.map((p) => {
                 const on = draft.people?.includes(p) ?? false;
                 return (
-                  <button key={p} type="button" aria-pressed={on} onClick={() => toggle(p)}
+                  <button key={p} type="button" aria-pressed={on} onClick={() => pick(p)}
                     className={`chip min-w-0 rounded-2xl px-1 py-3.5 text-base font-bold break-words ${on ? "chip-on" : ""}`}>
                     {p}
                   </button>

@@ -21,7 +21,7 @@ button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
-.stage { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); min-height: 100dvh; transition: background-color 0.35s; }
+.stage { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); min-height: 100dvh; }
 
 @layer components {
   .btn { @apply rounded-2xl bg-ink px-6 py-4 text-xl font-bold text-paper; }
@@ -31,6 +31,14 @@ button:disabled { cursor: default; opacity: 0.45; }
   .field { @apply w-full rounded-2xl border-2 border-ink bg-paper px-4 py-4 text-xl text-ink placeholder:text-ink/45; }
   .input { @apply w-full rounded-lg border border-paper/25 bg-transparent px-3 py-2 text-base; }
 }
+
+/* Page swipe: the old question leaves through the top, the next follows it up. */
+::view-transition { background: #121212; }
+/* Full shorthands on purpose: the minifier drops one without a name. */
+::view-transition-old(root) { animation: swipe-out 0.65s cubic-bezier(0.32, 0.72, 0, 1) both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: swipe-in 0.65s cubic-bezier(0.32, 0.72, 0, 1) both; mix-blend-mode: normal; }
+@keyframes swipe-out { to { transform: translateY(-100%); } }
+@keyframes swipe-in { from { transform: translateY(100%); } }
 
 /* The TV: everything scales with the screen width. */
 .screen-type { font-size: clamp(1.25rem, 2.4vw, 5rem); }
@@ -63,6 +71,6 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes fade { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage, .wrapped-canvas { transition: none; }
+  .wrapped-canvas { transition: none; }
   .rise, .land, .late { animation: none; }
 }

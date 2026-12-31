@@ -1,9 +1,9 @@
-import { db, fail, isHost, load, run } from "@/lib/db";
+import { db, fail, isHost, load, loadAndStep, run, setState } from "@/lib/db";
 import { ROUND_ORDER, scoreboard, type Quiz } from "@/lib/quiz";
 
 export async function GET(req: Request) {
   if (!isHost(req)) return fail(401, "Feil vertskode.");
-  const all = await load();
+  const all = await loadAndStep();
   return Response.json(
     { ...all, board: scoreboard(all.quiz, all.state, all.teams, all.answers) },
     { headers: { "cache-control": "no-store" } },
@@ -40,8 +40,19 @@ export async function POST(req: Request) {
   switch (b?.action) {
     case "state": {
       if (!PHASES.includes(b.phase)) return fail(400, "Ugyldig steg.");
-      const state = { phase: b.phase, qid: b.qid ?? null, hint: Number(b.hint) || 0, at: Date.now() };
-      await run(db().from("game").update({ state } as never).eq("id", 1));
+      const state = {
+        phase: b.phase, qid: b.qid ?? null, hint: Number(b.hint) || 0,
+        at: Date.now(), paused: !!b.paused, hold: !!b.hold,
+      };
+      // A click based on a step that has since passed is dropped; the page
+      // refreshes right after and shows where the quiz really is.
+      await setState(state, typeof b.from === "number" ? b.from : undefined);
+      break;
+    }
+    case "pause": {
+      const { state } = await load();
+      // Resuming restarts the clock, so the quiz doesn't jump at once.
+      await setState({ ...state, paused: !!b.paused, at: b.paused ? state.at : Date.now() }, state.at);
       break;
     }
     case "quiz": {
