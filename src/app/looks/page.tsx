@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Play } from "@/components/play";
+import { REVEALS } from "@/components/reveals";
 import { WrappedBackdrop } from "@/components/wrapped";
 import type { Looks } from "@/lib/looks";
 import type { Payload, PublicState } from "@/lib/quiz";
@@ -60,6 +61,7 @@ export default function LooksPage() {
           <button className="btn-sm flex-1" onClick={() => setOpen(!open)}>{open ? "Vis svaret" : "Skjul svaret"}</button>
           <button className="btn-sm flex-1" onClick={() => go(tab, n + 1)}>Neste spørsmål</button>
         </div>
+        {looks.mix && <p className="text-center text-sm font-semibold">{`Animasjon ${(n % REVEALS.length) + 1} av ${REVEALS.length}: ${REVEALS[n % REVEALS.length].name}`}</p>}
       </nav>
       <main data-round={round} data-tint={q.number % 5} className="stage flex-1 !overflow-x-hidden !overflow-y-auto !min-h-0">
         {wrapped && <WrappedBackdrop excited={!open} />}

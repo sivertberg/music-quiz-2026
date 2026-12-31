@@ -3,4 +3,4 @@ export type Looks = {
 };
 
 /** What the quiz wears tonight. Try the alternatives at /looks. */
-export const LOOKS: Looks = { mix: false };
+export const LOOKS: Looks = { mix: true };

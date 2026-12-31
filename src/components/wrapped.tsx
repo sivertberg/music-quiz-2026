@@ -154,5 +154,5 @@ export function useRoulette(count: number, elapsed: number) {
     timer = setTimeout(step, 0);
     return () => clearTimeout(timer);
   }, [count, total]);
-  return { i, done, live: total > 0 };
+  return { i, done, live: total > 0, total };
 }

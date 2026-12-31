@@ -168,19 +168,115 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes land { from { transform: scale(0.4) rotate(-4deg); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 
+/* Knockout: names crossed out one by one. */
+.knockout { color: #fff; }
+.knockout li:not(.sr-only) { display: flex; align-items: center; gap: 0.8rem; height: 2.5rem; font-size: 1.9rem; line-height: 1; white-space: nowrap; transition: height 0.45s cubic-bezier(0.3, 1.2, 0.4, 1), font-size 0.45s cubic-bezier(0.3, 1.4, 0.4, 1), opacity 0.2s; }
+.knockout-name { position: relative; }
+.knockout .is-wrong .knockout-name { animation: struck 0.3s var(--at) both; }
+.knockout .is-wrong .knockout-name::after {
+  content: ""; position: absolute; left: -0.15em; right: -0.15em; top: 48%; height: 0.16em; border-radius: 1em; background: #ff4d3d; rotate: -3deg;
+  transform-origin: left; animation: strike 0.22s var(--at) cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+.knockout.is-landed .is-wrong { height: 0; font-size: 0; opacity: 0; overflow: hidden; }
+.knockout.is-landed .is-right { height: 5rem; font-size: min(4.3rem, 108vw / var(--len)); }
+.knockout-tag { border-radius: 99px; padding: 0.35em 0.75em; background: var(--fg); color: #121212; font: 700 0.8rem/1 var(--font-sans); letter-spacing: 0; text-shadow: none; }
+.knockout.is-landed .is-wrong .knockout-tag { display: none; }
+@keyframes strike { from { transform: scaleX(0); } }
+@keyframes struck { 40% { transform: translateX(0.35rem) rotate(1.5deg); } to { opacity: 0.35; } }
+
+/* Slot machine: one reel per letter. */
+.slots { display: flex; font-size: min(3.8em, 112vw / var(--n)); color: #fff; }
+.slot { width: 0.78em; height: 1.15em; margin-right: 0.03em; overflow: hidden; border-radius: 0.12em; background: rgb(18 18 18 / 0.72); }
+.slot-strip { display: block; animation: slot linear both; animation-timing-function: cubic-bezier(0.3, 0.4, 0.65, 1); }
+.slot-strip > span { display: grid; place-items: center; height: 1.15em; line-height: 1; }
+@keyframes slot { to { transform: translateY(calc(-22 * 1.15em)); } }
+
+/* Cartoon reveals: duel, bowling and jackpot. */
+.show { position: fixed; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; animation: fade 0.25s backwards; background: #1c0f2e; }
+.show.is-done { animation: show-out 0.4s 1.8s forwards; }
+.show-in { container-type: size; position: absolute; inset: 0; width: min(100vw, 30rem); margin-inline: auto; }
+.show-duel { background: linear-gradient(#ff7a3d, #ffc93c 62%, #b5642c 62%, #7a3d1d); }
+.show-bowling { background: linear-gradient(#0f1a4a, #3b1a6b 34%, #17142b 34%); }
+.show-jackpot { background: radial-gradient(circle at 50% 42%, #a3123f, #3a0620 75%); }
+.rays { position: absolute; left: 50%; top: 40%; width: 220vmax; height: 220vmax; translate: -50% -50%; background: repeating-conic-gradient(rgb(255 226 110 / 0.5) 0 10deg, transparent 10deg 20deg); animation: spin-label 9s linear infinite, fade 0.2s; }
+.guy { position: absolute; bottom: 12%; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 90%; transition: bottom 0.3s cubic-bezier(0.2, 1.5, 0.4, 1), left 0.3s cubic-bezier(0.3, 1.2, 0.4, 1), scale 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.guy-svg { width: 88%; overflow: visible; animation: jitter 0.32s calc(var(--i) * -0.11s) ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.guy-tag { margin-top: 0.4rem; border-radius: 0.4rem; padding: 0.35em 0.45em; background: #17142b; color: #fff; font-size: 1.05rem; white-space: nowrap; }
+.guy-tag.is-mine { background: #fff; color: #17142b; outline: 3px solid #17142b; }
+.eyes { animation: look 0.7s calc(var(--i) * -0.23s) steps(2, jump-none) infinite alternate; }
+.show-duel .guy.is-up { left: 37.5% !important; bottom: 50%; scale: 1.9; z-index: 3; }
+.show-duel .guy.is-up .guy-tag { scale: 0.7; margin-top: 0; }
+.guy.is-shot { animation: shot 0.5s cubic-bezier(0.3, 0.7, 0.5, 1) forwards; }
+.guy.is-shot .guy-svg, .pin.is-down .guy-svg { animation: none; }
+.guy.is-shot .hat { animation: hat-off 0.7s cubic-bezier(0.2, 0.7, 0.5, 1) forwards; }
+.bar { position: absolute; inset: auto -50vw 0; height: 12%; background: repeating-linear-gradient(90deg, #7a3d1d 0 3.5rem, #64300f 3.5rem 3.75rem); border-top: 6px solid #17142b; }
+.gun { position: absolute; left: 50%; top: 37%; z-index: 4; width: 7.5rem; height: 0; transform-origin: 0 0; }
+.gun.is-left svg { scale: 1 -1; }
+.gun svg { position: absolute; left: 0.6rem; top: -1.6rem; width: 5.6rem; animation: recoil 0.22s cubic-bezier(0.2, 0.8, 0.4, 1); }
+.bullet { position: absolute; left: 50%; top: 37%; z-index: 2; height: 0.5rem; border-radius: 1rem; background: linear-gradient(90deg, transparent, #fff 60%, #ff4d3d); transform-origin: 0 50%; animation: bullet 0.2s linear both; }
+.bang {
+  position: absolute; bottom: 70%; z-index: 6; padding: 1.1rem 1.2rem; background: #fff200; color: #ff2d1a; font-size: 1.9rem; animation: bang 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+  clip-path: polygon(50% 0, 60% 18%, 78% 6%, 78% 26%, 100% 26%, 86% 46%, 100% 64%, 80% 68%, 82% 92%, 62% 80%, 50% 100%, 40% 80%, 20% 94%, 22% 70%, 0 68%, 14% 48%, 0 30%, 22% 28%, 20% 6%, 40% 18%);
+}
+.bang-mid { left: 50%; bottom: 58%; translate: -50% 0; font-size: 3.4rem; padding: 2.4rem 2.8rem; }
+.shake { position: absolute; inset: 0; animation: shake 0.25s linear; }
+.lane { position: absolute; inset: 34% -10% 0; background: repeating-linear-gradient(90deg, #e8b36a 0 2.2rem, #d99f52 2.2rem 2.35rem); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+.pin { bottom: 54%; }
+.pin .guy-svg { width: 66%; }
+.pin.is-wobbling .guy-svg { animation: wobble 0.3s ease-in-out infinite alternate; }
+.pin.is-down { animation: pin-fly 0.9s cubic-bezier(0.2, 0.6, 0.6, 1) forwards; }
+.show-bowling .pin.is-up { left: 37.5% !important; bottom: 45%; scale: 1.35; }
+.ball { position: absolute; left: 50%; bottom: 52%; width: 5.5rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9ed2, #d6246e 45%, #5c0a35); animation: bowl linear both; z-index: 4; }
+.ball i { position: absolute; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #2b0318; left: 42%; top: 22%; }
+.ball i:nth-child(2) { left: 60%; top: 30%; } .ball i:nth-child(3) { left: 46%; top: 42%; }
+.machine { position: absolute; left: 4%; right: 4%; top: 24%; padding: 0.9rem 0.9rem 0.7rem; border-radius: 1.6rem; background: linear-gradient(#ffe27a, #d9930f 45%, #ffcf4a 55%, #a86400); box-shadow: 0 0 0 5px #5c2c00, 0 1.4rem 3rem rgb(0 0 0 / 0.5); }
+.machine.is-tense { animation: shake 0.16s linear infinite; }
+.machine-top { text-align: center; font-size: 2.3rem; color: #8c0f2f; padding-bottom: 0.7rem; }
+.reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.reel-window { height: 5.2rem; overflow: hidden; border-radius: 0.7rem; background: #17142b; box-shadow: 0 0 0 4px #5c2c00; }
+.reel-window.is-set { box-shadow: 0 0 0 4px #fff, 0 0 1.6rem #fff; }
+.reel-strip { animation: reel cubic-bezier(0.25, 0.5, 0.5, 1) both; }
+.reel-strip > span { display: grid; place-items: center; height: 5.2rem; color: #17142b; white-space: nowrap; }
+.bulbs { display: flex; justify-content: space-between; padding: 0.8rem 0.4rem 0; }
+.bulbs i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0.7rem #fff; animation: bulb 0.6s steps(2, jump-none) infinite; }
+.coin { position: absolute; top: -4rem; animation: coin linear both; line-height: 1; }
+.win { position: absolute; inset: auto 0 17%; z-index: 6; display: grid; justify-items: center; gap: 0.3rem; text-align: center; animation: win-in 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) both; }
+.show-jackpot .win { bottom: 24%; }
+.win-shout, .win-name { filter: drop-shadow(0 0.25rem 0 #5c1000) drop-shadow(0 0.6rem 0.8rem rgb(0 0 0 / 0.5)); background: linear-gradient(#fffbe0, #ffd83d 45%, #ff8a00 55%, #ffe98a); background-clip: text; -webkit-background-clip: text; color: transparent; padding: 0.08em 0.1em; }
+.win-shout { font-size: 2.6rem; }
+.win-name { font-size: min(8rem, 175cqw / var(--len)); animation: win-pulse 0.4s 0.45s ease-in-out infinite alternate; }
+@keyframes jitter { from { transform: scaleY(1); } to { transform: scaleY(0.96) rotate(1deg); } }
+@keyframes look { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes shot { 25% { transform: translateY(-2.5rem) rotate(calc(var(--way) * 12deg)); } to { transform: translateY(1.5rem) rotate(calc(var(--way) * 88deg)); } }
+@keyframes hat-off { to { transform: translate(calc(var(--way) * 40px), -150px) rotate(calc(var(--way) * 420deg)); opacity: 0; } }
+@keyframes recoil { from { transform: translateX(-1.1rem) rotate(-14deg); } }
+@keyframes bullet { from { clip-path: inset(0 100% 0 0); } 60% { clip-path: inset(0 0 0 30%); opacity: 1; } to { clip-path: inset(0 0 0 100%); } }
+@keyframes bang { from { scale: 0; rotate: -30deg; } }
+@keyframes shake { 20% { transform: translate(-7px, 4px); } 40% { transform: translate(6px, -5px); } 60% { transform: translate(-5px, -3px); } 80% { transform: translate(4px, 4px); } }
+@keyframes wobble { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@keyframes pin-fly { to { transform: translate(calc(var(--way) * 75cqw), -45cqh) rotate(calc(var(--way) * 760deg)); } }
+@keyframes bowl { from { transform: translateY(80cqh) scale(4) rotate(0); } 78% { transform: translateY(0) scale(1) rotate(900deg); opacity: 1; } to { transform: translateY(-6cqh) scale(0.7) rotate(1200deg); opacity: 0; } }
+@keyframes reel { to { transform: translateY(calc(-14 * 5.2rem)); } }
+@keyframes bulb { from { opacity: 1; } to { opacity: 0.25; } }
+@keyframes coin { to { transform: translateY(calc(100dvh + 8rem)) rotate(var(--turn)); } }
+@keyframes win-in { from { scale: 0; rotate: -12deg; } }
+@keyframes win-pulse { to { scale: 1.06; } }
+
 /* Full-screen reveals: the page goes dark, names take over, then it clears. */
 .trip {
   position: fixed; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; font-size: min(3.4rem, 13vw);
-  background: radial-gradient(circle, rgb(18 18 18 / 0.55), rgb(18 18 18 / 0.95) 70%); animation: fade 0.3s both; transition: opacity 0.45s, scale 0.45s cubic-bezier(0.5, 0, 0.9, 0.5);
+  background: radial-gradient(circle, rgb(18 18 18 / 0.55), rgb(18 18 18 / 0.95) 70%); animation: fade 0.3s backwards;
 }
-.trip.is-done { opacity: 0; scale: 2.6; }
-.trip.is-sucked { scale: 1; }
+.trip.is-done { animation: trip-out 0.5s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+.trip.is-sucked { animation: show-out 0.3s 0.3s forwards; }
 .trip-spin { position: absolute; inset: 0; animation: trip-spin 3.4s cubic-bezier(0.2, 0.6, 0.4, 1) both; }
 .tunnel-name, .mandala-name { position: absolute; left: 50%; top: 50%; white-space: nowrap; line-height: 1; will-change: transform; }
 .tunnel-name { translate: -50% -50%; animation: tunnel 1.9s cubic-bezier(0.6, 0, 0.9, 0.5) infinite; }
 .mandala { position: absolute; inset: 0; animation: mandala 5s linear infinite; transition: scale 0.4s cubic-bezier(0.6, 0, 0.9, 0.3); }
 .is-sucked .mandala { scale: 0; }
 .mandala-name { font-size: calc(0.4em + var(--ring) * 0.2em); transform-origin: 0 50%; transform: translateY(-50%) rotate(calc(var(--k) * 36deg + var(--ring) * 18deg)) translateX(calc(2.6rem + var(--ring) * 6.2rem)); }
+@keyframes show-out { to { opacity: 0; } }
+@keyframes trip-out { to { opacity: 0; scale: 2.6; } }
 @keyframes trip-spin { from { transform: rotate(-120deg); } to { transform: rotate(60deg); } }
 @keyframes tunnel { from { transform: scale(0.02) rotate(-70deg); opacity: 0; } 25% { opacity: 1; } 85% { opacity: 1; } to { transform: scale(6) rotate(30deg); opacity: 0; } }
 @keyframes mandala { to { transform: rotate(360deg); } }
@@ -213,7 +309,8 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes confetti { 0% { transform: translate(-50%, -50%) scale(0); } 12% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .trip { display: none; }
+  .trip, .show { display: none; }
+  .knockout *, .knockout *::after, .slot-strip { animation: none !important; transition: none !important; }
   .card, .cards.is-landed :is(.is-winner, .is-out), .confetti { animation: none; }
   .cards.is-landed .is-out, .confetti { visibility: hidden; }
   .card { transition: none; }

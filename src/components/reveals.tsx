@@ -1,13 +1,34 @@
 "use client";
 
 import { useState } from "react";
+import { Bowling, Duel, Jackpot, type ShowProps } from "./shows";
 import { useRoulette } from "./wrapped";
 
 type Props = { names: string[]; people: string[]; elapsed: number; picked?: string };
 
+/** The show needs exactly one winner; anything else gets the plain spin. */
+const show = (Show: React.ComponentType<ShowProps>) =>
+  function ShowReveal(p: Props) {
+    if (p.people.length !== 1 || !p.names.includes(p.people[0])) return <Spin {...p} />;
+    return <Show names={p.names} winner={p.people[0]} elapsed={p.elapsed} picked={p.picked} after={<Answer people={p.people} />} />;
+  };
+
+const spin = { name: "Spinn", Style: Spin };
+const cards = { name: "Kort", Style: Cards };
+const knockout = { name: "Utslag", Style: Knockout };
+const slots = { name: "Automat", Style: Slots };
+const tunnel = { name: "Tunnel", Style: Tunnel };
+const mandala = { name: "Mandala", Style: Mandala };
+const jackpot = { name: "Jackpot", Style: show(Jackpot) };
+const bowling = { name: "Bowling", Style: show(Bowling) };
+const duel = { name: "Duell", Style: show(Duel) };
+
+/** One per question. Smooth to begin with, unhinged by the end. */
+export const REVEALS = [spin, cards, knockout, slots, tunnel, mandala, jackpot, bowling, duel, slots, jackpot, bowling, duel];
+
 /** Every reveal lands at the same moment; only the road there differs. */
 export function WrappedReveal({ style, ...p }: Props & { style: number }) {
-  const Style = [Spin, Tunnel, Cards, Mandala][style % 4];
+  const { Style } = REVEALS[style % REVEALS.length];
   return <Style {...p} />;
 }
 
@@ -26,6 +47,59 @@ function Spin({ names, people, elapsed }: Props) {
   const { i, done } = useRoulette(names.length, elapsed);
   if (done) return <Answer people={people} />;
   return <p aria-hidden className="wide text-[3em] leading-none break-words opacity-70">{names[i % names.length]}</p>;
+}
+
+/** All the names in a list, crossed out one at a time until one is left. */
+function Knockout({ names, people, elapsed, picked }: Props) {
+  const { done, total } = useRoulette(names.length, elapsed);
+  // Start from a name the answer doesn't decide, so the order gives nothing away.
+  const out = names.filter((n) => !people.includes(n)).sort((a, b) => (names.indexOf(a) * 3 + 2) % 5 - ((names.indexOf(b) * 3 + 2) % 5));
+  return (
+    <ul className={`knockout wide ${done ? "is-landed" : ""}`}>
+      {names.map((n) => {
+        const k = out.indexOf(n);
+        // The last cross comes just before the landing, so two names stay in it to the end.
+        const at = total * (0.3 + (0.6 * k) / Math.max(1, out.length - 1));
+        return (
+          <li key={n} aria-hidden className={k < 0 ? "is-right" : "is-wrong"} style={{ "--at": `${Math.round(at)}ms`, "--len": Math.max(5, n.length) } as React.CSSProperties}>
+            <span className="knockout-name">{n}</span>
+            {n === picked && <span className="knockout-tag">Deres</span>}
+          </li>
+        );
+      })}
+      {done && <li role="status" className="sr-only">{people.join(", ") || "Ingen"}</li>}
+    </ul>
+  );
+}
+
+const ABC = "abdefghijklmnoprstuvyæøå";
+const ROLL = 22;
+
+/** One reel per letter, stopping from left to right. */
+function Slots({ names, people, elapsed }: Props) {
+  const { done, live, total } = useRoulette(names.length, elapsed);
+  const answer = people[0] ?? "Ingen!";
+  // As many reels as the longest name, so their number doesn't tell.
+  const [reels] = useState(() => {
+    const n = Math.max(answer.length, ...names.map((x) => x.length));
+    return Array.from({ length: n }, (_, k) => {
+      const any = () => ABC[Math.floor(Math.random() * ABC.length)];
+      const letters = Array.from({ length: ROLL }, () => (k ? any() : any().toUpperCase()));
+      return [...letters, answer[k] ?? ""];
+    });
+  });
+  if (done || !live) return <Answer people={people} />;
+  return (
+    <div aria-hidden className="slots wide" style={{ "--n": reels.length } as React.CSSProperties}>
+      {reels.map((letters, k) => (
+        <span key={k} className="slot">
+          <span className="slot-strip" style={{ animationDuration: `${Math.round(total * Math.min(0.97, 0.35 + (0.6 * (k + 1)) / answer.length))}ms` }}>
+            {letters.map((c, i) => <span key={i}>{c}</span>)}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
 }
 
 const INKS = ["#ff4d3d", "#4df261", "#5b8cff", "#ffa598", "#fff"];
