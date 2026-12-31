@@ -13,7 +13,7 @@ export function RoundHeader({ q }: { q: Q }) {
         <h1 className={q.round === "song" ? "tall text-[2.5em] whitespace-nowrap" : "text-[1.75em] leading-none font-extrabold tracking-tight"}>{ROUNDS[q.round].name}</h1>
         <span className="shrink-0 font-semibold tabular-nums">{q.number} av {q.total}</span>
       </div>
-      <p className="mt-2">{ROUNDS[q.round].rule}</p>
+      <p className={`mt-2 ${q.ask ? "text-[1.2em] font-bold" : ""}`}>{q.ask || ROUNDS[q.round].rule}</p>
     </header>
   );
 }

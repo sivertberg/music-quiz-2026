@@ -6,7 +6,7 @@ export type Question = {
   round: Round;
   title: string; // song title, or the answer in the hints round
   artist: string;
-  lyrics: string; // translated lyrics
+  lyrics: string; // translated lyrics, or a custom question in Wrapped
   people: string[]; // participants who had the song high on their list
   hints: string[];
   cover?: string; // image URL, looked up when the host saves
@@ -213,6 +213,7 @@ export function publicState(
           total: inRound.length,
           hint: state.hint,
           lyrics: q.round === "translate" ? q.lyrics : "",
+          ask: q.round === "wrapped" ? q.lyrics : "",
           hints: q.round === "hints" ? q.hints.slice(0, state.hint + 1) : [],
           participants: q.round === "wrapped" ? optionsFor(q, quiz.participants) : [],
           // The wrapped song is played out loud, so naming it gives nothing away.

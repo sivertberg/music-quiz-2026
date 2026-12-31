@@ -61,6 +61,7 @@ export function Editor({ quiz, act, busy }: Props) {
                     <input className="input" aria-label="Lenke til cover" placeholder="Cover: finnes automatisk når du lagrer" value={q.cover ?? ""} onChange={(e) => patch(q.id, { cover: e.target.value })} />
                   </div>
                 )}
+                {r === "wrapped" && <input className="input" aria-label="Eget spørsmål" placeholder={`Eget spørsmål (ellers: ${ROUNDS.wrapped.rule})`} value={q.lyrics} onChange={(e) => patch(q.id, { lyrics: e.target.value })} />}
                 {r === "translate" && <textarea className="input" rows={4} aria-label="Oversatt tekst" placeholder="Oversatt tekst (vises på skjermen, kan stå tom)" value={q.lyrics} onChange={(e) => patch(q.id, { lyrics: e.target.value })} />}
                 {r === "hints" && [0, 1, 2].map((h) => (
                   <input key={h} className="input" aria-label={`Hint ${h + 1}`} placeholder={`Hint ${h + 1}${h === 0 ? " (vanskeligst)" : ""}`} value={q.hints[h] ?? ""}
