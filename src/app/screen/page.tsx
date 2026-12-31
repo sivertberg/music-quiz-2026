@@ -1,6 +1,7 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
+import { CheerRain } from "@/components/cheers";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { WrappedBackdrop } from "@/components/wrapped";
 import { usePoll } from "@/lib/client";
@@ -22,6 +23,7 @@ export default function ScreenPage() {
             <RoundHeader q={q} />
             <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} />
             {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} />}
+            {data.answer && <CheerRain key={q.id} counts={data.cheers.others} />}
             {!data.answer && (
               <div>
                 <p className="mb-3 font-bold">

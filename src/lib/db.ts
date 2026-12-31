@@ -1,7 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { autoStep, sortQuestions, type Answer, type GameState, type Quiz, type Team } from "./quiz";
+import { autoStep, sortQuestions, type Answer, type CheerRow, type GameState, type Quiz, type Team } from "./quiz";
 
 let client: ReturnType<typeof createClient> | null = null;
 
@@ -34,14 +34,21 @@ async function allAnswers() {
   }
 }
 
+/** Reactions share the answers table under their own keys, well away from scoring. */
+export const CHEER = "cheer:";
+
 export async function load() {
-  const [game, teams, answers] = await Promise.all([
+  const [game, teams, rows] = await Promise.all([
     run<{ state: GameState; quiz: Quiz }>(db().from("game").select("state,quiz").eq("id", 1).single()),
     run<Team[]>(db().from("teams").select("*").order("created_at")),
     allAnswers(),
   ]);
   const quiz = { ...game.quiz, questions: sortQuestions(game.quiz.questions) };
-  return { state: game.state, quiz, teams, answers };
+  const answers = rows.filter((a) => !a.qid.startsWith(CHEER));
+  const cheers = rows
+    .filter((a) => a.qid.startsWith(CHEER))
+    .map((a) => ({ team_id: a.team_id, qid: a.qid.slice(CHEER.length), payload: a.payload }) as CheerRow);
+  return { state: game.state, quiz, teams, answers, cheers };
 }
 
 /**

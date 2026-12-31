@@ -45,6 +45,7 @@ export default function LooksPage() {
   const data: PublicState = {
     phase: open ? "open" : "reveal", elapsed: 0, teams: [{ id: "me", name: me.name, answered: !!sent }, { id: "b", name: "B", answered: false }],
     question: q, answer: open ? null : { title, artist, cover, people: [NAMES[(n + 2) % NAMES.length]] }, scores: null, me,
+    cheers: { mine: { fire: 0, skull: 0 }, others: { fire: 0, skull: 0 } },
   };
   return (
     <div className="flex h-dvh flex-col">
@@ -62,7 +63,7 @@ export default function LooksPage() {
       <main data-round={round} data-tint={q.number % 5} data-look={looks.song} data-scene={sceneOf(q, looks)} className="stage flex-1 overflow-y-auto !overflow-x-hidden !min-h-0">
         {wrapped && <WrappedBackdrop excited={!open} scene={sceneOf(q, looks)} />}
         <div className="mx-auto flex min-h-full max-w-md flex-col gap-6 p-5 text-lg">
-          <Play key={id} data={data} q={q} me={me} looks={looks} refresh={async () => {}} send={async (d) => setSent(d)} />
+          <Play key={id} data={data} q={q} me={me} looks={looks} refresh={async () => {}} cheer={async () => {}} send={async (d) => setSent(d)} />
         </div>
       </main>
     </div>

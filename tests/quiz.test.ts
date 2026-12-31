@@ -111,3 +111,16 @@ test("wrapped options: four, stable, always with the right name, in varied place
   assert.ok(names.every((n) => n === "Mari" || (seen.get(n)! > 240 && seen.get(n)! < 430)), String([...seen]));
   assert.deepEqual(optionsFor(q({ people: ["Ola"] }), ["Ola", "Kari"]).sort(), ["Kari", "Ola"]);
 });
+
+test("reactions count only for the revealed question and never score", () => {
+  const quiz = { participants: [], questions: [q({}), q({ id: "q2" })] };
+  const cheers = [
+    { team_id: "t", qid: "q", payload: { fire: 2, skull: 1 } },
+    { team_id: "u", qid: "q", payload: { fire: 5, skull: 0 } },
+    { team_id: "u", qid: "q2", payload: { fire: 9, skull: 9 } },
+  ];
+  const at = (phase: "open" | "reveal") => publicState(quiz, { phase, qid: "q", hint: 0 }, [team], [], team, 0, cheers);
+  assert.deepEqual(at("reveal").cheers, { mine: { fire: 2, skull: 1 }, others: { fire: 5, skull: 0 } });
+  assert.equal(at("reveal").me?.points, 0);
+  assert.deepEqual(at("open").cheers.others, { fire: 0, skull: 0 });
+});

@@ -44,6 +44,7 @@ export default function TeamPage() {
             </div>
             {q ? (
               <Play key={`${q.id}-${q.hint}`} data={data} q={q} me={me} refresh={refresh}
+                cheer={(counts) => call("/api/cheer", { "x-team-token": token! }, { qid: q.id, ...counts })}
                 send={(draft) => call("/api/answer", { "x-team-token": token! }, { qid: q.id, hint: q.hint, ...draft })} />
             ) : data.scores ? (
               <>

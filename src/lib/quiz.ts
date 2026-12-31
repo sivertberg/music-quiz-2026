@@ -27,6 +27,10 @@ export type Answer = {
   payload: Payload;
   marks: Marks;
 };
+/** One team's reactions to one answer. */
+export type Cheers = { fire: number; skull: number };
+export type CheerRow = { team_id: string; qid: string; payload: Cheers };
+export const MAX_CHEERS = 300; // per team and answer
 export type Team = { id: string; token: string; name: string; bonus: number };
 
 export const ROUND_ORDER: Round[] = ["song", "translate", "wrapped", "hints"];
@@ -194,12 +198,18 @@ export function publicState(
   answers: Answer[],
   me: Team | null,
   now = Date.now(),
+  cheers: CheerRow[] = [],
 ) {
   const q = quiz.questions.find((x) => x.id === state.qid) ?? null;
   const inRound = q ? quiz.questions.filter((x) => x.round === q.round) : [];
   const revealed = state.phase === "reveal";
   const board = scoreboard(quiz, state, teams, answers);
   const mine = me && q ? answers.filter((a) => a.team_id === me.id && a.qid === q.id) : [];
+  const cheersOf = (rows: CheerRow[]): Cheers => ({
+    fire: rows.reduce((n, r) => n + r.payload.fire, 0),
+    skull: rows.reduce((n, r) => n + r.payload.skull, 0),
+  });
+  const here = q && revealed ? cheers.filter((c) => c.qid === q.id) : [];
   return {
     phase: q || state.phase === "scores" ? state.phase : ("lobby" as Phase),
     // Time since the host moved on, by the server's clock, so phones can sync up.
@@ -222,6 +232,7 @@ export function publicState(
       : null,
     answer: q && revealed ? { title: q.title.split("|")[0].trim(), artist: q.artist.split("|")[0].trim(), cover: q.cover ?? "", people: q.people } : null,
     scores: state.phase === "scores" ? board : null,
+    cheers: { mine: cheersOf(here.filter((c) => c.team_id === me?.id)), others: cheersOf(here.filter((c) => c.team_id !== me?.id)) },
     me: me
       ? {
           id: me.id,

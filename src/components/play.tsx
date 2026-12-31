@@ -1,21 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { CheerButtons } from "@/components/cheers";
 import { QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { Late } from "@/components/wrapped";
 import { LOOKS, type Looks } from "@/lib/looks";
-import type { Payload, PublicState } from "@/lib/quiz";
+import type { Cheers, Payload, PublicState } from "@/lib/quiz";
 
 type PlayProps = {
   data: PublicState;
   q: NonNullable<PublicState["question"]>;
   me: NonNullable<PublicState["me"]>;
   send: (draft: Payload) => Promise<unknown>;
+  cheer: (counts: Cheers) => Promise<unknown>;
   refresh: () => Promise<void>;
   looks?: Looks;
 };
 
-export function Play({ data, q, me, send, refresh, looks = LOOKS }: PlayProps) {
+export function Play({ data, q, me, send, cheer, refresh, looks = LOOKS }: PlayProps) {
   const saved = me.answers.find((a) => a.hint === q.hint)?.payload;
   const [draft, setDraft] = useState<Payload>(saved ?? {});
   const [editing, setEditing] = useState(false);
@@ -50,9 +52,12 @@ export function Play({ data, q, me, send, refresh, looks = LOOKS }: PlayProps) {
       <QuestionBody q={q} answer={data.answer} open={data.phase === "open"} form={showForm} looks={looks} />
       {data.answer && <Reveal q={q} answer={data.answer} elapsed={data.elapsed} looks={looks} />}
       {data.answer && (
-        <p className="text-2xl font-extrabold">
-          {q.round === "wrapped" ? <Late elapsed={data.elapsed}>{result}</Late> : result}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-2xl leading-tight font-extrabold">
+            {q.round === "wrapped" ? <Late elapsed={data.elapsed}>{result}</Late> : result}
+          </p>
+          <CheerButtons cheers={data.cheers} send={cheer} />
+        </div>
       )}
       {me.solved && !data.answer && <p className="text-3xl font-extrabold">Riktig! Hold det for dere selv.</p>}
       {showForm && (

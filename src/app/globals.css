@@ -43,6 +43,18 @@ button:disabled { cursor: default; opacity: 0.45; }
 /* The TV: everything scales with the screen width. */
 .screen-type { font-size: clamp(1.25rem, 2.4vw, 5rem); }
 
+/* Reactions */
+.cheer-btn { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #17142b; font-size: 1.6rem; line-height: 1; user-select: none; -webkit-user-select: none; transition: scale 0.15s; }
+.cheer-btn:active { scale: 0.8; }
+.cheer-rain { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.cheer { position: absolute; bottom: -4rem; font-size: calc(2.6rem * var(--size)); line-height: 1; animation: cheer-up var(--time) cubic-bezier(0.25, 0.6, 0.5, 1) both; }
+@keyframes cheer-up {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  12% { opacity: 1; transform: translate(0, -14vh) scale(1.15); }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--drift), -88vh) rotate(var(--turn)); opacity: 0; }
+}
+
 /* Waiting feed */
 .feed {
   flex: 1 1 0; min-height: 22rem; margin: 0 -1.25rem -1.25rem; overflow-y: scroll; scrollbar-width: none;
@@ -218,13 +230,14 @@ button:disabled { cursor: default; opacity: 0.45; }
 .wall-name span { display: inline-block; animation: bob 1.5s calc(var(--i) * 0.12s) ease-in-out infinite alternate; }
 .wall .wall-echo { display: flex; width: max-content; color: transparent; -webkit-text-stroke: 1.5px var(--fg); text-shadow: none; animation: roll 26s linear infinite, fade 0.5s 0.35s both; }
 .wall .wall-echo.is-back { animation-direction: reverse, normal; }
-.wall ~ p .late { display: inline-block; border-radius: 99px; padding: 0.25em 0.8em; background: #121212; color: #fff; }
+.wall ~ * .late { display: inline-block; border-radius: 99px; padding: 0.25em 0.8em; background: #121212; color: #fff; }
 @keyframes bob { from { transform: translateY(-0.09em) rotate(-2deg); } to { transform: translateY(0.09em) rotate(2deg); } }
 @keyframes roll { to { transform: translateX(-50%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .reel, .cone, .cone-in, .wave, .burst, .drop, .wall-name, .wall-name span, .wall .wall-echo { animation: none; }
   .tape, .ball { transition: none; }
+  .cheer { bottom: 40vh; animation-name: fade; animation-direction: reverse; }
   .wrapped-canvas { transition: none; }
   .rise, .land, .late, .wrapped-cover, .disc-label, .disc-shine, .sleeve, .slam, .feed-hint { animation: none; }
   .disc { transition: none; }
