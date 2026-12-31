@@ -2,22 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Clip = { image: string; quote?: string[] } | { video: string; title: string; short?: boolean };
+/** `shape` is height divided by width of the picture inside Instagram's embed. */
+type Post = { post: string; by: string; shape?: number; still?: boolean };
+type Clip = { image: string } | Post | { link: string; by: string; text: string };
 
-/** Add to the feed here. Images live in public/memes, videos are YouTube ids. */
+/**
+ * Add to the feed here. Images live in public/memes; posts are the id in an
+ * Instagram address. Reels with licensed music only play in Instagram itself,
+ * and some accounts don't allow embedding at all: those are plain links.
+ */
 const CLIPS: Clip[] = [
   { image: "/memes/mvp.jpg" },
-  { video: "w7HqN0ovZPI", title: "I Go Meow", short: true },
-  { image: "/memes/wolf.jpg", quote: ["De andre googlet svaret.", "Ulven husket det."] },
-  { video: "J---aiyznGQ", title: "Keyboard Cat" },
+  { post: "De2h5cCO7va", by: "skriketterhjelp", shape: 0.905, still: true },
+  { post: "DeoHClkuU8C", by: "jonsindre" },
+  { post: "DeHgzJaJPqQ", by: "luirl67" },
+  { post: "De2nDmju5B1", by: "skriketterhjelp", shape: 1.22, still: true },
+  { post: "DcJl52dp7K1", by: "1freediddybop" },
   { image: "/memes/taco.jpg" },
-  { video: "oavMtUWDBTM", title: "Trololo" },
-  { image: "/memes/wolf.jpg", quote: ["Ulven venter ikke på quizen.", "Quizen venter på ulven."] },
-  { video: "0Bmhjf0rKe8", title: "Surprised Kitty" },
-  { video: "jofNR_WkoCE", title: "Ylvis – The Fox" },
-  { image: "/memes/wolf.jpg", quote: ["Ett poeng for låt. Ett for artist.", "Null for følelser."] },
-  { video: "_OBlgSz8sSM", title: "Charlie bit my finger" },
-  { video: "dQw4w9WgXcQ", title: "Hemmelig fasit til kveldens quiz" },
+  { post: "De_5hF4oEBF", by: "turbotom1973" },
+  { post: "DfKD3DhxBEp", by: "walkwiththelord69" },
+  { post: "DfMkxTlsScQ", by: "norwegian.npc" },
+  { link: "DeDS-RxKAn7", by: "SecretAsian", text: "I found a Goonphone" },
+  { post: "DeOG9gYMJWS", by: "keoni.anderson" },
+  { link: "DfaDneUIIsP", by: "Eiei the boy", text: "YouTubes frigjøringsdag!" },
+  { post: "Dey0NBBt_Yu", by: "hassanludvig" },
 ];
 
 /** Something to scroll through while waiting for the quiz to start. */
@@ -36,7 +44,16 @@ export function WaitingFeed() {
     <ol ref={box} tabIndex={0} aria-label="Memes mens dere venter" className="feed">
       {CLIPS.map((c, i) => (
         <li key={i} data-i={i} className="feed-item">
-          {"video" in c ? <Video clip={c} active={i === active} /> : <Picture clip={c} />}
+          {"image" in c && <Picture src={c.image} />}
+          {/* The next one loads early. Leaving one removes it, which stops its sound. */}
+          {"post" in c && (i === active || i === active + 1) && <Embed clip={c} />}
+          {"link" in c && (
+            <a className="feed-link" href={`https://www.instagram.com/reel/${c.link}/`} target="_blank" rel="noreferrer">
+              <span className="tall text-[3.2rem] text-balance">{c.text}</span>
+              <span className="mt-3 font-bold">{c.by}</span>
+              <span className="mt-8 rounded-full bg-ink px-5 py-3 font-bold text-paper">Se på Instagram</span>
+            </a>
+          )}
           {i === 0 && active === 0 && <span className="feed-hint">Sveip opp ↑</span>}
         </li>
       ))}
@@ -44,49 +61,27 @@ export function WaitingFeed() {
   );
 }
 
-function Picture({ clip }: { clip: { image: string; quote?: string[] } }) {
+function Picture({ src }: { src: string }) {
   return (
     <>
       {/* eslint-disable @next/next/no-img-element -- small local files, already sized */}
-      <img src={clip.image} alt="" loading="lazy" className="feed-blur" />
-      <img src={clip.image} alt={clip.quote ? "Ensom ulv ved et stormfullt hav" : "Meme"} loading="lazy" className="feed-fit" />
-      {clip.quote && (
-        <>
-          <p className="feed-quote top-[7%]">{clip.quote[0]}</p>
-          <p className="feed-quote bottom-[9%]">{clip.quote[1]}</p>
-        </>
-      )}
+      <img src={src} alt="" loading="lazy" className="feed-blur" />
+      <img src={src} alt="Meme" loading="lazy" className="feed-fit" />
     </>
   );
 }
 
-function Video({ clip, active }: { clip: { video: string; title: string; short?: boolean }; active: boolean }) {
-  const thumb = `https://i.ytimg.com/vi/${clip.video}/hqdefault.jpg`;
+/** Instagram's own embed, cropped to the picture. */
+function Embed({ clip }: { clip: Post }) {
   return (
     <>
-      <img src={thumb} alt="" loading="lazy" className="feed-blur" />
-      {active ? <Player clip={clip} /> : <img src={thumb} alt="" loading="lazy" className="feed-fit" />}
-      {/* Shorts already show their own title. */}
-      {!clip.short && <p className="feed-title">{clip.title}</p>}
-    </>
-  );
-}
-
-/** Only the clip on show has a player, so the rest cost nothing. */
-function Player({ clip }: { clip: { video: string; title: string } }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [sound, setSound] = useState(false);
-  const send = (func: string) =>
-    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args: [] }), "https://www.youtube-nocookie.com");
-  const src = `https://www.youtube-nocookie.com/embed/${clip.video}?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=${clip.video}&rel=0&enablejsapi=1`;
-  return (
-    <>
-      <iframe ref={frame} src={src} title={clip.title} allow="autoplay; encrypted-media" className="feed-fit" />
-      {/* Covers the player, which would otherwise swallow the swipes. */}
-      <button type="button" className="feed-tap" aria-pressed={sound}
-        onClick={() => { send(sound ? "mute" : "unMute"); send("playVideo"); setSound(!sound); }}>
-        <span>{sound ? "Skru av lyd" : "Trykk for lyd"}</span>
-      </button>
+      <iframe
+        src={`https://www.instagram.com/${clip.still ? "p" : "reel"}/${clip.post}/embed/`}
+        title={`Instagram-innlegg fra ${clip.by}`} allow="autoplay; encrypted-media; fullscreen" scrolling="no"
+        className={`feed-embed ${clip.still ? "pointer-events-none" : ""}`}
+        style={{ "--shape": clip.shape ?? 1.25 } as React.CSSProperties}
+      />
+      <p className="feed-by">@{clip.by}</p>
     </>
   );
 }

@@ -48,17 +48,17 @@ button:disabled { cursor: default; opacity: 0.45; }
   flex: 1 1 0; min-height: 22rem; margin: 0 -1.25rem -1.25rem; overflow-y: scroll; scrollbar-width: none;
   scroll-snap-type: y mandatory; overscroll-behavior: contain; background: #000;
 }
-.feed-item { position: relative; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+.feed-item { container-type: inline-size; position: relative; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
 .feed-blur { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) brightness(0.45); scale: 1.15; }
 .feed-fit { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }
-.feed-quote {
-  position: absolute; inset-inline: 1rem; text-align: center; text-wrap: balance; color: #fff;
-  font: italic 700 1.6rem/1.15 Georgia, serif; text-shadow: 0 0 0.5em #000, 0 0.05em 0.15em #000;
+/* Instagram puts a 54px bar above the picture and buttons below: cut both. */
+.feed-embed {
+  --pic: calc(100cqw * var(--shape)); position: absolute; left: 0; width: 100%; border: 0;
+  height: calc(var(--pic) + 260px); top: calc(50% - var(--pic) / 2 - 54px); clip-path: inset(55px 0 206px);
 }
-.feed-title { position: absolute; inset-inline: 1.25rem; top: 3.75rem; text-align: center; font-weight: 700; line-height: 1.2; text-shadow: 0 0 0.4em #000, 0 0 0.2em #000; }
-.feed-tap { position: absolute; inset: 0; touch-action: pan-y; }
-.feed-tap span, .feed-hint { position: absolute; bottom: 1.25rem; border-radius: 99px; background: rgb(0 0 0 / 0.7); color: #fff; padding: 0.4rem 0.9rem; font-size: 1rem; font-weight: 700; }
-.feed-tap span { bottom: auto; top: 0.9rem; left: 50%; translate: -50% 0; white-space: nowrap; }
+.feed-by { position: absolute; left: 1.25rem; bottom: 0.75rem; font-weight: 700; pointer-events: none; text-shadow: 0 0 0.4em #000, 0 0 0.2em #000; }
+.feed-link { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; background: #ff9ed2; color: #17142b; }
+.feed-hint { position: absolute; bottom: 1.25rem; border-radius: 99px; padding: 0.4rem 0.9rem; font-size: 1rem; font-weight: 700; }
 .feed-hint { left: 50%; translate: -50% 0; background: #ffc93c; color: #17142b; animation: nudge 1.2s ease-in-out infinite alternate; }
 @keyframes nudge { to { transform: translateY(-0.6rem); } }
 
