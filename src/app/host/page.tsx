@@ -157,7 +157,9 @@ function Run({ data, act, busy }: { data: HostData; act: Act; busy: boolean }) {
               ? "Pauset. Du styrer alt selv."
               : state.phase === "open" && state.hold
                 ? "Åpnet på nytt. Steng selv når alle er klare."
-                : "Fasiten kommer når alle lag har svart. Neste spørsmål kommer 5 sekunder etter fasiten."}
+                : q?.round === "song"
+                  ? "Fasiten kommer når alle lag har svart. Sjekk svarene, og gå videre selv."
+                  : "Fasiten kommer når alle lag har svart. Neste spørsmål kommer 5 sekunder etter fasiten."}
           </p>
         </div>
         {q && state.phase !== "lobby" && state.phase !== "scores" && (

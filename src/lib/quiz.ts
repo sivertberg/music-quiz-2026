@@ -132,7 +132,8 @@ export function autoStep(quiz: Quiz, state: GameState, teams: Team[], answers: A
     const allSolved = teams.every((t) => hasSolved(q, t, answers));
     return moreHints && !allSolved ? to("open", q.id, state.hint + 1) : to("reveal");
   }
-  if (state.phase === "reveal") {
+  // The host checks the typed answers in the song round before moving on.
+  if (state.phase === "reveal" && q.round !== "song") {
     const wait = SHOW_ANSWER_MS + (q.round === "wrapped" ? LAND_AT_MS + 500 : 0);
     if (now - state.at < wait) return null;
     const next = quiz.questions[index + 1];

@@ -88,8 +88,7 @@ test("automatic steps", () => {
   assert.equal(step("open", "h", 0, [by("t", "h", 0, "oslo"), by("t2", "h", 0, "oslo")]), "reveal h 0");
   assert.equal(step("open", "h", 2, [by("t", "h", 2), by("t2", "h", 2)]), "reveal h 2");
   // after the answer
-  assert.equal(step("reveal", "s", 0, [], 4900), null);
-  assert.equal(step("reveal", "s", 0, [], 5000), "open w 0");
+  assert.equal(step("reveal", "s", 0, [], 999_999), null, "the song round waits for the host");
   assert.equal(step("reveal", "w", 0, [], 9900), null);
   assert.equal(step("reveal", "w", 0, [], 10000), "open h 0");
   assert.equal(step("reveal", "h", 2, [], 5000), "scores h 2");
