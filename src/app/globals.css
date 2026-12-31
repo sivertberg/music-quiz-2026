@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --color-ink: #17142b;
+  --color-paper: #fff8ea;
+  --color-sun: #ffc93c;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+}
+
+/* Every round repaints the whole screen, so a glance tells you where you are. */
+:root, [data-round="lobby"] { --bg: #17142b; --fg: #fff8ea; }
+[data-round="song"] { --bg: #ff6b4a; --fg: #17142b; }
+[data-round="translate"] { --bg: #8fc7ff; --fg: #17142b; }
+[data-round="wrapped"] { --bg: #3ddc84; --fg: #17142b; }
+[data-round="hints"] { --bg: #ffc93c; --fg: #17142b; }
+
+body { background: #17142b; color: #fff8ea; font-family: var(--font-sans); }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: 0.45; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.stage { background: var(--bg); color: var(--fg); min-height: 100dvh; transition: background-color 0.35s; }
+
+@layer components {
+  .btn { @apply rounded-2xl bg-ink px-6 py-4 text-xl font-bold text-paper; }
+  .btn-sm { @apply rounded-lg border border-paper/25 px-3 py-2 text-sm font-semibold; }
+  .field { @apply w-full rounded-2xl border-2 border-ink bg-paper px-4 py-4 text-xl text-ink placeholder:text-ink/45; }
+  .input { @apply w-full rounded-lg border border-paper/25 bg-transparent px-3 py-2 text-base; }
+}
+
+@media (prefers-reduced-motion: reduce) { .stage { transition: none; } }

@@ -1,0 +1,11 @@
+import { load } from "@/lib/db";
+import { publicState } from "@/lib/quiz";
+
+export async function GET(req: Request) {
+  const { state, quiz, teams, answers } = await load();
+  const token = req.headers.get("x-team-token");
+  const me = (token && teams.find((t) => t.token === token)) || null;
+  return Response.json(publicState(quiz, state, teams, answers, me), {
+    headers: { "cache-control": "no-store" },
+  });
+}

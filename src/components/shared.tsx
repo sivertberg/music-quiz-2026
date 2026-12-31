@@ -1,0 +1,73 @@
+import { ROUNDS, type PublicState } from "@/lib/quiz";
+
+type Q = NonNullable<PublicState["question"]>;
+type Row = NonNullable<PublicState["scores"]>[number];
+
+export function RoundHeader({ q }: { q: Q }) {
+  return (
+    <header>
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-[1.75em] leading-none font-extrabold tracking-tight">{ROUNDS[q.round].name}</h1>
+        <span className="shrink-0 font-semibold tabular-nums">{q.number} av {q.total}</span>
+      </div>
+      <p className="mt-2">{ROUNDS[q.round].rule}</p>
+    </header>
+  );
+}
+
+export function QuestionBody({ q }: { q: Q }) {
+  if (q.round === "translate" && q.lyrics)
+    return <p className="text-[1.4em] leading-snug font-semibold whitespace-pre-line">{q.lyrics}</p>;
+  if (q.round === "wrapped" && q.song) return <p className="text-[1.6em] leading-tight font-bold">{q.song}</p>;
+  if (q.round === "hints")
+    return (
+      <ol className="space-y-3">
+        {[0, 1, 2].map((i) => (
+          <li key={i} className={`flex gap-3 rounded-2xl border-2 border-current p-4 ${q.hints[i] ? "" : "border-dashed opacity-50"}`}>
+            <span className="font-extrabold tabular-nums">{3 - i} p</span>
+            <span className="text-[1.15em] font-semibold">{q.hints[i] ?? "Kommer"}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  return null;
+}
+
+export function Reveal({ q, answer }: { q: Q; answer: NonNullable<PublicState["answer"]> }) {
+  return (
+    <div className="rounded-3xl bg-ink p-6 text-paper">
+      <p className="font-semibold text-sun">Fasit</p>
+      {q.round === "wrapped" ? (
+        <p className="mt-1 text-[1.8em] leading-tight font-extrabold">{answer.people.join(", ") || "Ingen!"}</p>
+      ) : (
+        <>
+          <p className="mt-1 text-[1.8em] leading-tight font-extrabold">{answer.title}</p>
+          {answer.artist && <p className="text-[1.2em]">{answer.artist}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function Board({ rows, me }: { rows: Row[]; me?: string }) {
+  return (
+    <ol className="space-y-2">
+      {rows.map((r) => (
+        <li
+          key={r.id}
+          className={`flex items-baseline gap-4 rounded-2xl px-5 py-3 font-bold ${r.place === 1 ? "bg-sun text-[1.3em] text-ink" : "bg-paper/10"} ${r.id === me ? "ring-3 ring-paper" : ""}`}
+        >
+          <span className="w-6 tabular-nums">{r.place}</span>
+          <span className="min-w-0 flex-1 break-words">{r.name}</span>
+          <span className="tabular-nums">{r.points}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export const Lost = () => (
+  <p role="status" className="fixed inset-x-0 top-0 z-10 bg-ink p-2 text-center font-semibold text-sun">
+    Mistet kontakten. Prøver igjen …
+  </p>
+);
