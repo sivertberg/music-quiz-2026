@@ -141,6 +141,27 @@ export function autoStep(quiz: Quiz, state: GameState, teams: Team[], answers: A
   return null;
 }
 
+const OPTIONS = 4;
+
+function hash(s: string) {
+  let h = 2166136261;
+  for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619);
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * The names teams choose between in Wrapped: everyone who is right, topped up
+ * with others. Seeded by the question, so every phone gets the same ones.
+ */
+export function optionsFor(q: Question, participants: string[]) {
+  const by = (salt: string) => (a: string, b: string) => hash(q.id + salt + a) - hash(q.id + salt + b);
+  const right = participants.filter((p) => q.people.includes(p));
+  const others = participants.filter((p) => !q.people.includes(p)).sort(by("pick"));
+  return [...right, ...others.slice(0, Math.max(0, OPTIONS - right.length))].sort(by("order"));
+}
+
 /** Totals. The current question stays out until its answer is revealed. */
 export function scoreboard(quiz: Quiz, state: GameState, teams: Team[], answers: Answer[]) {
   const hidden = state.phase === "open" || state.phase === "closed" ? state.qid : null;
@@ -192,7 +213,7 @@ export function publicState(
           hint: state.hint,
           lyrics: q.round === "translate" ? q.lyrics : "",
           hints: q.round === "hints" ? q.hints.slice(0, state.hint + 1) : [],
-          participants: q.round === "wrapped" ? quiz.participants : [],
+          participants: q.round === "wrapped" ? optionsFor(q, quiz.participants) : [],
           // The wrapped song is played out loud, so naming it gives nothing away.
           song: q.round === "wrapped" ? { title: q.title, artist: q.artist, cover: q.cover ?? "" } : null,
         }

@@ -63,7 +63,7 @@ button:disabled { cursor: default; opacity: 0.45; }
   .wrapped-canvas.is-excited { opacity: 1; mask-image: linear-gradient(to right, rgb(0 0 0 / 0.12) 35%, #000 82%); }
 }
 .wrapped-cover {
-  width: clamp(6.5rem, calc(50dvh - 12.5rem), 17rem); aspect-ratio: 1; margin-bottom: 1rem;
+  width: clamp(6.5rem, calc(50dvh - 12.75rem), 17rem); aspect-ratio: 1; margin-bottom: 1rem;
   box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.55);
   animation: cover-in 0.8s 0.1s cubic-bezier(0.2, 1.2, 0.3, 1) both;
 }

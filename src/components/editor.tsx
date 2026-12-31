@@ -37,7 +37,7 @@ export function Editor({ quiz, act, busy }: Props) {
     <div className="space-y-10">
       <div>
         <label htmlFor="names" className="text-2xl font-extrabold">Deltakere</label>
-        <p className="mb-2 text-paper/75">Navnene lagene velger mellom i Wrapped. Ett per linje.</p>
+        <p className="mb-2 text-paper/75">Ett navn per linje. Wrapped viser den riktige og tre tilfeldige andre.</p>
         <textarea id="names" rows={5} className="input" value={names ?? cur.participants.join("\n")} onChange={(e) => setNames(e.target.value)} />
       </div>
       {ROUND_ORDER.map((r) => (

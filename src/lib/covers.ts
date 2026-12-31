@@ -24,9 +24,20 @@ async function findCover(q: Question, ms: number) {
     return (await search<Artist>("search/artist", title, ms)).find((a) => matches(a.name, title))?.picture_big;
   const lead = artist.split(/ feat\.? | ft\.? /i)[0];
   // Only a real match will do: no cover beats the wrong one.
-  return (await search<Track>("search", `${title} ${lead}`, ms)).find(
+  const hit = (await search<Track>("search", `${title} ${lead}`, ms)).find(
     (t) => matches(t.title, title) && matches(t.artist.name, lead),
-  )?.album.cover_big;
+  );
+  return hit?.album.cover_big ?? appleCover(title, lead, ms);
+}
+
+/** Apple's catalogue has some smaller releases that Deezer lacks. */
+async function appleCover(title: string, artist: string, ms: number) {
+  const q = new URLSearchParams({ media: "music", country: "NO", limit: "10", term: `${title} ${artist}` });
+  const res = await fetch(`https://itunes.apple.com/search?${q}`, { signal: AbortSignal.timeout(ms), cache: "no-store" });
+  const { results = [] } = (await res.json()) as { results?: { trackName: string; artistName: string; artworkUrl100?: string }[] };
+  return results
+    .find((t) => matches(t.trackName, title) && matches(t.artistName, artist))
+    ?.artworkUrl100?.replace("100x100bb", "500x500bb");
 }
 
 /** Fill in missing covers. Failures are fine; the next save tries again. */

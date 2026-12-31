@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoStep, matches, publicState, questionPoints, scoreboard, type Answer, type Question } from "../src/lib/quiz.ts";
+import { autoStep, matches, optionsFor, publicState, questionPoints, scoreboard, type Answer, type Question } from "../src/lib/quiz.ts";
 
 const q = (o: Partial<Question>): Question => ({
   id: "q", round: "song", title: "SECRET TITLE", artist: "SECRET ARTIST", lyrics: "", people: [], hints: [], ...o,
@@ -94,4 +94,21 @@ test("automatic steps", () => {
   assert.equal(step("reveal", "w", 0, [], 10000), "open h 0");
   assert.equal(step("reveal", "h", 2, [], 5000), "scores h 2");
   for (const p of ["lobby", "closed", "scores"] as const) assert.equal(step(p, "s", 0, [by("t", "s"), by("t2", "s")], 99999), null);
+});
+
+test("wrapped options: four, stable, always with the right name, in varied places", () => {
+  const names = ["Sjubba", "Eddi", "Rubbi", "Ulla", "Sivert", "Erlend", "Veire", "Roi", "Jonni", "Mari"];
+  const places = [0, 0, 0, 0];
+  const seen = new Map(names.map((n) => [n, 0]));
+  for (let i = 0; i < 1000; i++) {
+    const w = q({ id: `id-${i}`, round: "wrapped", people: ["Mari"] });
+    const o = optionsFor(w, names);
+    assert.equal(new Set(o).size, 4);
+    assert.deepEqual(o, optionsFor(w, names));
+    places[o.indexOf("Mari")]++; // index -1 would make the sums below fail
+    o.forEach((n) => seen.set(n, seen.get(n)! + 1));
+  }
+  assert.ok(places.every((n) => n > 180 && n < 320), String(places));
+  assert.ok(names.every((n) => n === "Mari" || (seen.get(n)! > 240 && seen.get(n)! < 430)), String([...seen]));
+  assert.deepEqual(optionsFor(q({ people: ["Ola"] }), ["Ola", "Kari"]).sort(), ["Kari", "Ola"]);
 });

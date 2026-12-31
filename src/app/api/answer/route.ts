@@ -1,5 +1,5 @@
 import { db, fail, load } from "@/lib/db";
-import { verdict, type Payload } from "@/lib/quiz";
+import { optionsFor, verdict, type Payload } from "@/lib/quiz";
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 120) : "");
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   let payload: Payload;
   if (q.round === "wrapped") {
     const picked: unknown[] = Array.isArray(body.people) ? body.people : [];
-    payload = { people: quiz.participants.filter((p) => picked.includes(p)) };
+    payload = { people: optionsFor(q, quiz.participants).filter((p) => picked.includes(p)) };
     if (payload.people?.length !== 1) return fail(400, "Velg én.");
   } else {
     payload = { title: text(body.title) };
