@@ -30,6 +30,7 @@ function cleanQuiz(input: { participants?: unknown; questions?: unknown }): Quiz
       lyrics: str(q.lyrics),
       people: strings(q.people).filter((p) => participants.includes(p)),
       hints: strings(q.hints).slice(0, 3),
+      others: strings(q.others).filter((p) => participants.includes(p)),
       cover: /^https:\/\//.test(str(q.cover)) ? str(q.cover) : "",
     });
   }

@@ -9,6 +9,7 @@ export type Question = {
   lyrics: string; // translated lyrics, or a custom question in Wrapped
   people: string[]; // participants who had the song high on their list
   hints: string[];
+  others?: string[]; // wrong names picked by hand for Wrapped; random ones fill up
   cover?: string; // image URL, looked up when the host saves
 };
 
@@ -163,12 +164,13 @@ function hash(s: string) {
 
 /**
  * The names teams choose between in Wrapped: everyone who is right, topped up
- * with others. Seeded by the question, so every phone gets the same ones.
+ * with the hand-picked wrong names, then random ones. Seeded by the question, so every phone gets the same ones.
  */
 export function optionsFor(q: Question, participants: string[]) {
   const by = (salt: string) => (a: string, b: string) => hash(q.id + salt + a) - hash(q.id + salt + b);
   const right = participants.filter((p) => q.people.includes(p));
-  const others = participants.filter((p) => !q.people.includes(p)).sort(by("pick"));
+  const picked = (p: string) => Number(!!q.others?.includes(p));
+  const others = participants.filter((p) => !q.people.includes(p)).sort((a, b) => picked(b) - picked(a) || by("pick")(a, b));
   return [...right, ...others.slice(0, Math.max(0, OPTIONS - right.length))].sort(by("order"));
 }
 

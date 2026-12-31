@@ -138,3 +138,13 @@ test("a round that is switched off is skipped but keeps its points", () => {
   assert.equal(autoStep(on, { phase: "reveal", qid: "t1", hint: 0, at: 0 }, [team], [], 5000)?.qid, "t2");
   assert.equal(scoreboard(off, { phase: "open", qid: "w", hint: 0 }, [team], [a({ title: "one" }, { qid: "t1" })])[0].points, 1);
 });
+
+test("hand-picked wrong names come first, random ones fill the gaps", () => {
+  const names = ["Ola", "Kari", "Per", "Anne", "Nils", "Liv"];
+  for (let i = 0; i < 50; i++) {
+    const w = q({ id: `id-${i}`, round: "wrapped", people: ["Ola"], others: ["Per", "Liv", "Nils"] });
+    assert.deepEqual(optionsFor(w, names).sort(), ["Liv", "Nils", "Ola", "Per"]);
+    const two = optionsFor({ ...w, others: ["Per", "Ola", "Gone"] }, names);
+    assert.ok(two.length === 4 && two.includes("Ola") && two.includes("Per") && !two.includes("Gone"));
+  }
+});
