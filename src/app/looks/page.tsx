@@ -1,0 +1,70 @@
+"use client";
+
+import { useState } from "react";
+import { Play } from "@/components/play";
+import { WrappedBackdrop } from "@/components/wrapped";
+import { SONG_LOOKS, sceneOf, type Looks } from "@/lib/looks";
+import type { Payload, PublicState } from "@/lib/quiz";
+
+// Made-up questions on purpose: this page is public and must not hint at the quiz.
+const art = (id: string) => `https://cdn-images.dzcdn.net/images/cover/${id}/1000x1000-000000-80-0-0.jpg`;
+const SONGS = [
+  ["Take On Me", "a-ha", art("c6e1c81758b0abb444888c863f686deb")],
+  ["Mr. Brightside", "The Killers", art("38bb1c3329d465a3e6d4ebfe579df121")],
+  ["Dancing Queen", "ABBA", art("6d99196c168eaf687e0d3c88a7a87604")],
+];
+const NAMES = ["Kari", "Per", "Anne-Lise", "Ola"];
+const TABS: { name: string; looks: Looks; round: "song" | "wrapped" }[] = [
+  ...(Object.keys(SONG_LOOKS) as Looks["song"][]).map((song) => ({ name: SONG_LOOKS[song], looks: { song, wavy: false }, round: "song" as const })),
+  { name: "Wrapped nå", looks: { song: "record", wavy: false }, round: "wrapped" },
+  { name: "Wrapped bølger", looks: { song: "record", wavy: true }, round: "wrapped" },
+];
+
+/** Try every look with demo songs. Nothing here touches the real quiz. */
+export default function LooksPage() {
+  const [tab, setTab] = useState(0);
+  const [n, setN] = useState(0);
+  const [open, setOpen] = useState(true);
+  const [sent, setSent] = useState<Payload | null>(null);
+  const { looks, round } = TABS[tab];
+  const [title, artist, cover] = SONGS[n % SONGS.length];
+  const go = (nextTab: number, next: number) => {
+    setTab(nextTab);
+    setN(next);
+    setOpen(true);
+    setSent(null);
+  };
+
+  const id = `${tab}-${n}`;
+  const wrapped = round === "wrapped";
+  const q: NonNullable<PublicState["question"]> = {
+    id, round, number: (n % 12) + 1, total: 12, hint: 0, lyrics: "", ask: "", hints: [],
+    participants: wrapped ? NAMES : [], song: wrapped ? { title, artist, cover } : null,
+  };
+  const me = { id: "me", name: "Testlaget", points: 7, answers: sent ? [{ hint: 0, payload: sent }] : [], solved: false, earned: open ? null : 1 };
+  const data: PublicState = {
+    phase: open ? "open" : "reveal", elapsed: 0, teams: [{ id: "me", name: me.name, answered: !!sent }, { id: "b", name: "B", answered: false }],
+    question: q, answer: open ? null : { title, artist, cover, people: [NAMES[(n + 2) % NAMES.length]] }, scores: null, me,
+  };
+  return (
+    <div className="flex h-dvh flex-col">
+      <nav className="z-10 shrink-0 space-y-2 bg-ink p-2 text-paper">
+        <div className="flex gap-2 overflow-x-auto">
+          {TABS.map((t, i) => (
+            <button key={t.name} aria-pressed={i === tab} onClick={() => go(i, n)} className={`btn-sm shrink-0 ${i === tab ? "!bg-sun !text-ink" : ""}`}>{t.name}</button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <button className="btn-sm flex-1" onClick={() => setOpen(!open)}>{open ? "Vis svaret" : "Skjul svaret"}</button>
+          <button className="btn-sm flex-1" onClick={() => go(tab, n + 1)}>Neste spørsmål</button>
+        </div>
+      </nav>
+      <main data-round={round} data-tint={q.number % 5} data-look={looks.song} data-scene={sceneOf(q, looks)} className="stage flex-1 overflow-y-auto !overflow-x-hidden !min-h-0">
+        {wrapped && <WrappedBackdrop excited={!open} scene={sceneOf(q, looks)} />}
+        <div className="mx-auto flex min-h-full max-w-md flex-col gap-6 p-5 text-lg">
+          <Play key={id} data={data} q={q} me={me} looks={looks} refresh={async () => {}} send={async (d) => setSent(d)} />
+        </div>
+      </main>
+    </div>
+  );
+}

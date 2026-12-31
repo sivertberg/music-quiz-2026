@@ -8,13 +8,31 @@ type Q = NonNullable<PublicState["question"]>;
 const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 // Ripples of oil-slick colour, bent by a few layers of sine warping.
 const FRAG = `precision highp float;
-uniform vec2 r;uniform float t;uniform float e;
+uniform vec2 r;uniform float t;uniform float e;uniform float s;
 void main(){
   vec2 p=(gl_FragCoord.xy*2.-r)/min(r.x,r.y);
   vec2 q=p*.75;
   for(float i=1.;i<4.;i++){
     q.x+=.55/i*sin(i*1.4*q.y+t*.35+i*1.7);
     q.y+=.45/i*cos(i*1.2*q.x-t*.28+i*.9);
+  }
+  if(s>.5){
+    // One pattern and palette per scene: ribbons, melting checks, twisting rays.
+    vec3 a,b,h;float v;
+    if(s<1.5){a=vec3(.05,.32,.22);b=vec3(.78,1.,.29);h=vec3(1.,.36,.62);
+      v=fract(p.y*1.5+.42*sin(p.x*2.1+t*.7)+.22*sin(p.x*4.3-t*1.1)+.12*q.x-t*(.12+e*.06));}
+    else if(s<2.5){a=vec3(.42,.05,.55);b=vec3(1.,.62,.94);h=vec3(1.,.55,.12);
+      vec2 m=p+.28*vec2(sin(p.y*2.6+t*.8),cos(p.x*2.3-t*.6));m.y+=t*(.12+e*.1);
+      v=.5+.5*clamp(sin(m.x*5.2)*sin(m.y*5.2)*7.,-1.,1.);v=v*.62+.1;}
+    else{a=vec3(.05,.13,.55);b=vec3(.5,.89,1.);h=vec3(1.,.8,.2);
+      vec2 m=p-vec2(.1,-.5);float l=length(m);
+      v=fract(atan(m.y,m.x)*1.2732+.5*sin(l*3.4-t*.9)+l*.6-t*(.08+e*.1));}
+    float x=smoothstep(0.,.05,v)*smoothstep(1.,.95,v);
+    vec3 k=mix(a,b,smoothstep(.3,.36,v));k=mix(k,h,smoothstep(.72,.77,v)*step(s,1.5)+smoothstep(.72,.77,v)*step(2.5,s));
+    if(s>1.5&&s<2.5)k=mix(k,h,.35*(.5+.5*sin(q.x*2.+q.y+t)));
+    k=mix(a,k,x)*(.82+e*.25);
+    float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5);
+    gl_FragColor=vec4(k+(n-.5)*.06,1.);return;
   }
   float d=length(q-vec2(.7,1.1))*(1.15+e*.35)-t*(.10+e*.05);
   float w=fract(d);
@@ -29,12 +47,14 @@ void main(){
 }`;
 
 /** Full-bleed animated backdrop. Falls back to a CSS gradient without WebGL. */
-export function WrappedBackdrop({ excited }: { excited: boolean }) {
+export function WrappedBackdrop({ excited, scene = 0 }: { excited: boolean; scene?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const target = useRef(0);
+  const sceneRef = useRef(scene);
   useEffect(() => {
     target.current = excited ? 1 : 0;
-  }, [excited]);
+    sceneRef.current = scene;
+  }, [excited, scene]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -55,7 +75,7 @@ export function WrappedBackdrop({ excited }: { excited: boolean }) {
     gl.enableVertexAttribArray(0);
     gl.bindAttribLocation(prog, 0, "a");
     gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
-    const [r, t, e] = ["r", "t", "e"].map((n) => gl.getUniformLocation(prog, n));
+    const [r, t, e, s] = ["r", "t", "e", "s"].map((n) => gl.getUniformLocation(prog, n));
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, last = 0, time = 8, energy = 0;
@@ -70,6 +90,7 @@ export function WrappedBackdrop({ excited }: { excited: boolean }) {
       gl.uniform2f(r, canvas.width, canvas.height);
       gl.uniform1f(t, time);
       gl.uniform1f(e, energy);
+      gl.uniform1f(s, sceneRef.current);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const size = () => {
@@ -137,7 +158,7 @@ export function Late({ elapsed, children }: { elapsed: number; children: React.R
 }
 
 /** Spins through every name, slowing down, then lands on the answer. */
-export function WrappedReveal({ names, people, elapsed }: { names: string[]; people: string[]; elapsed: number }) {
+export function WrappedReveal({ names, people, elapsed, Names }: { names: string[]; people: string[]; elapsed: number; Names?: (p: { people: string[] }) => React.ReactNode }) {
   const [total] = useState(() => timeLeft(elapsed)); // fixed when the reveal arrives
   const [i, setI] = useState(0);
   const [done, setDone] = useState(false);
@@ -159,11 +180,34 @@ export function WrappedReveal({ names, people, elapsed }: { names: string[]; peo
     return (
       <p aria-hidden className="wide text-[3em] leading-none break-words opacity-70">{names[i % names.length]}</p>
     );
+  if (Names) return <Names people={people} />;
   return (
     <ul role="status" className={`wide leading-[0.95] text-white ${people.length > 2 ? "text-[2.2em]" : "text-[3.8em]"}`}>
       {(people.length ? people : ["Ingen!"]).map((p, k) => (
         <li key={p} className="land break-words" style={{ animationDelay: `${k * 350}ms` }}>{p}</li>
       ))}
     </ul>
+  );
+}
+
+/** The answer once in full, with its echo rolling past above and below. */
+export function NameWall({ people }: { people: string[] }) {
+  const name = people.length ? people.join(" + ") : "Ingen!";
+  const letters = [...name];
+  return (
+    <div className="wall wide" style={{ "--n": Math.max(4, letters.length) } as React.CSSProperties}>
+      {[0, 1, 2, 3, 4].map((row) =>
+        row === 2 ? (
+          <p key={row} role="status" aria-label={name} className="wall-name">
+            {letters.map((c, i) => <span key={i} aria-hidden style={{ "--i": i } as React.CSSProperties}>{c}</span>)}
+          </p>
+        ) : (
+          <p key={row} aria-hidden className={`wall-echo ${row % 2 ? "is-back" : ""}`}>
+            {/* Two equal halves, so the loop has no seam. */}
+            {[0, 1].map((h) => <span key={h}>{`${name} `.repeat(6)}</span>)}
+          </p>
+        ),
+      )}
+    </div>
   );
 }

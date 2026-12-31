@@ -21,7 +21,7 @@ button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; opacity: 0.45; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
-.stage { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); min-height: 100dvh; }
+.stage { position: relative; isolation: isolate; background: var(--bg); color: var(--fg); min-height: 100dvh; overflow-x: clip; }
 
 @layer components {
   .btn { @apply rounded-2xl bg-ink px-6 py-4 text-xl font-bold text-paper; }
@@ -120,6 +120,58 @@ button:disabled { cursor: default; opacity: 0.45; }
   .screen-type > .deck { position: fixed; right: 3vw; top: 14vh; width: 46vw; height: 72vh; max-width: none; margin: 0; }
 }
 
+/* Other song looks, see src/lib/looks.ts */
+.deck:is(.deck-tape, .deck-disco).is-tight { --disc: min(92cqw, 100cqh); border: 0; overflow: visible; }
+.tape {
+  position: absolute; left: 50%; top: 50%; width: min(94cqw, 154cqh); translate: -50% -50%; rotate: -3deg;
+  filter: drop-shadow(0 0.6rem 0 rgb(23 20 43 / 0.25)); transition: width 0.7s cubic-bezier(0.32, 0.72, 0, 1), translate 0.7s, rotate 0.7s;
+}
+.reel { animation: spin-label 2.6s linear infinite; }
+.is-stopped .reel { animation-play-state: paused; }
+.is-revealed .tape { width: calc(var(--disc) * 1.3); translate: calc(-50% + min(14cqw, 22cqh)) -46%; rotate: 8deg; }
+
+.speaker { position: absolute; top: 0; left: 50%; width: var(--disc); aspect-ratio: 1; translate: -50% 0; }
+.deck-speaker.is-revealed { --disc: min(80cqw, 100cqh); }
+.cone, .cone-in, .wave { position: absolute; border-radius: 50%; }
+.cone {
+  inset: 3%; border: 0.5rem solid var(--fg); display: grid; place-items: center;
+  background: radial-gradient(circle closest-side, #17142b 78%, var(--label) 78.5% 84%, #17142b 84.5% 90%, var(--label) 90.5%);
+  animation: thump 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+.cone-in {
+  inset: 16%; display: grid; place-items: center; color: #17142b; font-size: calc(var(--disc) * 0.26);
+  background: radial-gradient(circle closest-side, var(--label) 46%, #17142b 46.5% 50%, #3a345e 50.5% 60%, #2a2546 60.5% 74%, #3a345e 74.5% 88%, #2a2546 88.5%);
+  animation: thump-in 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+.wave { inset: 3%; border: 0.35rem solid var(--fg); opacity: 0; animation: wave 2.2s linear infinite; }
+.is-stopped :is(.cone, .cone-in, .wave) { animation-play-state: paused; }
+.burst {
+  position: absolute; inset: 15%; display: grid; place-items: center; overflow: hidden; rotate: -5deg; background: #17142b; color: var(--bg);
+  font-size: 7rem; border: 0.4rem solid #fff8ea; animation: burst 0.6s cubic-bezier(0.2, 1.5, 0.3, 1) both;
+}
+.burst img, .drop img { width: 100%; height: 100%; object-fit: cover; }
+
+[data-round="song"][data-look="disco"] { --bg: #2a0f5c; --fg: #fff8ea; --label: #ffc93c; }
+[data-look="disco"][data-round="song"] .btn { background: #ffc93c; color: #17142b; }
+.disco-room { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.ball {
+  position: absolute; top: 0; left: 50%; width: calc(var(--disc) * 0.96); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  box-shadow: 0 0 4rem rgb(255 95 162 / 0.45);
+  transition: width 0.7s cubic-bezier(0.32, 0.72, 0, 1), translate 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ball canvas { width: 100%; height: 100%; }
+.is-revealed .ball { width: calc(var(--disc) * 0.8); translate: calc(-50% + min(24cqw, 38cqh)) -8%; }
+.drop {
+  position: absolute; top: 4cqh; left: 50%; width: var(--disc); aspect-ratio: 1; translate: calc(-50% - min(10cqw, 16cqh)) 0; rotate: -3deg;
+  display: grid; place-items: center; overflow: hidden; background: #ffc93c; color: #17142b; font-size: 7rem; border: 0.4rem solid #fff8ea;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.45); animation: drop 0.8s cubic-bezier(0.3, 1.4, 0.4, 1) both;
+}
+@keyframes thump { 0%, 60%, 100% { scale: 1; } 14% { scale: 1.025; } }
+@keyframes thump-in { 0%, 60%, 100% { scale: 1; } 14% { scale: 1.08; } }
+@keyframes wave { from { scale: 1; opacity: 0.6; } to { scale: 1.9; opacity: 0; } }
+@keyframes burst { from { scale: 0.1; rotate: 25deg; } }
+@keyframes drop { from { transform: translateY(-110vh) rotate(14deg); } }
+
 /* Wrapped round */
 [data-round="wrapped"] header { color: #fff; text-shadow: 0 0 0.5em #121212, 0 0 0.2em #121212; }
 [data-round="wrapped"] .btn { background: var(--fg); color: var(--bg); }
@@ -156,7 +208,23 @@ button:disabled { cursor: default; opacity: 0.45; }
 @keyframes land { from { transform: scale(0.4) rotate(-4deg); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 
+/* Wavy Wrapped */
+[data-scene="1"] { --fg: #c7ff4a; }
+[data-scene="2"] { --fg: #ff9ef0; }
+[data-scene="3"] { --fg: #80e3ff; }
+.wall { container-type: inline-size; flex: 1 1 0; min-height: 8.5rem; background: rgb(18 18 18 / 0.78); display: flex; flex-direction: column; justify-content: center; margin-inline: -1.25rem; overflow: clip; line-height: 1; }
+.wall > p { flex-shrink: 0; font-size: min(27cqw, 118cqw / var(--n)); white-space: pre; }
+.wall-name { text-align: center; color: #fff; padding-block: 0.12em; animation: land 0.7s cubic-bezier(0.2, 1.3, 0.3, 1) both; }
+.wall-name span { display: inline-block; animation: bob 1.5s calc(var(--i) * 0.12s) ease-in-out infinite alternate; }
+.wall .wall-echo { display: flex; width: max-content; color: transparent; -webkit-text-stroke: 1.5px var(--fg); text-shadow: none; animation: roll 26s linear infinite, fade 0.5s 0.35s both; }
+.wall .wall-echo.is-back { animation-direction: reverse, normal; }
+.wall ~ p .late { display: inline-block; border-radius: 99px; padding: 0.25em 0.8em; background: #121212; color: #fff; }
+@keyframes bob { from { transform: translateY(-0.09em) rotate(-2deg); } to { transform: translateY(0.09em) rotate(2deg); } }
+@keyframes roll { to { transform: translateX(-50%); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .reel, .cone, .cone-in, .wave, .burst, .drop, .wall-name, .wall-name span, .wall .wall-echo { animation: none; }
+  .tape, .ball { transition: none; }
   .wrapped-canvas { transition: none; }
   .rise, .land, .late, .wrapped-cover, .disc-label, .disc-shine, .sleeve, .slam, .feed-hint { animation: none; }
   .disc { transition: none; }

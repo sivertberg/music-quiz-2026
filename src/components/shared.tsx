@@ -1,6 +1,7 @@
 import { ROUNDS, type PublicState } from "@/lib/quiz";
-import { MysteryRecord } from "./record";
-import { Cover, StoryBar, WrappedReveal, WrappedSong } from "./wrapped";
+import { LOOKS, type Looks } from "@/lib/looks";
+import { SongDeck } from "./decks";
+import { Cover, NameWall, StoryBar, WrappedReveal, WrappedSong } from "./wrapped";
 
 type Q = NonNullable<PublicState["question"]>;
 type Row = NonNullable<PublicState["scores"]>[number];
@@ -18,11 +19,11 @@ export function RoundHeader({ q }: { q: Q }) {
   );
 }
 
-type BodyProps = { q: Q; answer: PublicState["answer"]; open: boolean; form?: boolean };
+type BodyProps = { q: Q; answer: PublicState["answer"]; open: boolean; form?: boolean; looks?: Looks };
 
-export function QuestionBody({ q, answer, open, form = false }: BodyProps) {
+export function QuestionBody({ q, answer, open, form = false, looks = LOOKS }: BodyProps) {
   if (q.round === "song")
-    return <MysteryRecord q={q} cover={answer?.cover ?? ""} revealed={!!answer} playing={open || !!answer} tight={form} />;
+    return <SongDeck look={looks.song} q={q} cover={answer?.cover ?? ""} revealed={!!answer} playing={open || !!answer} tight={form} />;
   if (q.round === "translate" && q.lyrics)
     return <p className="text-[1.4em] leading-snug font-semibold whitespace-pre-line">{q.lyrics}</p>;
   if (q.round === "wrapped") return <WrappedSong q={q} small={!!answer} />;
@@ -40,8 +41,11 @@ export function QuestionBody({ q, answer, open, form = false }: BodyProps) {
   return null;
 }
 
-export function Reveal({ q, answer, elapsed }: { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number }) {
-  if (q.round === "wrapped") return <WrappedReveal names={q.participants} people={answer.people} elapsed={elapsed} />;
+export function Reveal({ q, answer, elapsed, looks = LOOKS }: { q: Q; answer: NonNullable<PublicState["answer"]>; elapsed: number; looks?: Looks }) {
+  if (q.round === "wrapped") {
+    const Names = looks.wavy ? NameWall : undefined;
+    return <WrappedReveal names={q.participants} people={answer.people} elapsed={elapsed} Names={Names} />;
+  }
   if (q.round === "song")
     return (
       <div role="status">

@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Board, Lost, QuestionBody, Reveal, RoundHeader } from "@/components/shared";
 import { WrappedBackdrop } from "@/components/wrapped";
 import { usePoll } from "@/lib/client";
+import { LOOKS, sceneOf } from "@/lib/looks";
 import { coverOf, pageOf, type PublicState } from "@/lib/quiz";
 
 export default function ScreenPage() {
@@ -12,8 +13,8 @@ export default function ScreenPage() {
   const q = data.question;
   const answered = data.teams.filter((t) => t.answered).length;
   return (
-    <main data-round={q?.round ?? "lobby"} data-tint={q ? q.number % 5 : undefined} className="stage">
-      {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} />}
+    <main data-round={q?.round ?? "lobby"} data-tint={q ? q.number % 5 : undefined} data-look={LOOKS.song} data-scene={sceneOf(q)} className="stage">
+      {q?.round === "wrapped" && <WrappedBackdrop excited={!!data.answer} scene={sceneOf(q)} />}
       {lost && <Lost />}
       <div className="screen-type mx-auto flex min-h-dvh w-[88vw] flex-col justify-center gap-[1.2em] py-10">
         {q ? (
